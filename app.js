@@ -5,9 +5,9 @@ const parse=s=>{s=String(s).replace(/[\s₼]/g,'').replace(',','.');return/^\d{1
 const plain=q=>q?String(q/100).replace('.',','):'';
 const W=['bazar','bazar ertəsi','çərşənbə axşamı','çərşənbə','cümə axşamı','cümə','şənbə'];
 const C={x:['Yemək','Kafe və restoran','Nəqliyyat','Ev','Kommunal','Geyim','Sağlamlıq','Əyləncə','Digər'],g:['Maaş','Biznes','Trade','YouTube','Digər']};
-const I={home:'M4 11l8-7 8 7v9h-5v-6H9v6H4z',debts:'M3 7h18v11H3zM3 11h18M7 15h4',dues:'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4M9 15l2 2 4-4',log:'M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01',save:'M5 11h14v9H5zM8 11V8a4 4 0 0 1 8 0v3M12 15v2',out:'M12 5v14M6 13l6 6 6-6',in:'M12 19V5M6 11l6-6 6 6',loan:'M8 7h12l-3-3M16 17H4l3 3',shot:'M3 8h4l2-3h6l2 3h4v11H3zM12 10a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7z'};
+const I={plan:'M4 19l5-6 4 3 7-9M15 7h5v5',home:'M4 11l8-7 8 7v9h-5v-6H9v6H4z',debts:'M3 7h18v11H3zM3 11h18M7 15h4',dues:'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4M9 15l2 2 4-4',log:'M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01',save:'M5 11h14v9H5zM8 11V8a4 4 0 0 1 8 0v3M12 15v2',out:'M12 5v14M6 13l6 6 6-6',in:'M12 19V5M6 11l6-6 6 6',loan:'M8 7h12l-3-3M16 17H4l3 3',shot:'M3 8h4l2-3h6l2 3h4v11H3zM12 10a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7z'};
 const ic=n=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${I[n]}"/></svg>`;
-const TABS=[['home','Əsas'],['debts','Borclar'],['dues','Ödəniş'],['log','Xərclər'],['save','Ehtiyat']],TITLE={home:'Xərclərim',debts:'Borclarım',dues:'Aylıq ödənişlər',log:'Gəlir və xərc',save:'Ehtiyat'};
+const TABS=[['home','Əsas'],['plan','Plan'],['debts','Borclar'],['dues','Ödəniş'],['log','Xərclər'],['save','Ehtiyat']],TITLE={home:'Xərclərim',plan:'Planım',debts:'Borclarım',dues:'Aylıq ödənişlər',log:'Gəlir və xərc',save:'Ehtiyat'};
 const SIGN={g:1,d:1,w:1};
 const label=e=>e.t==='d'?'Borc aldım':e.t==='s'?'Ehtiyata ayrıldı':e.t==='w'?'Ehtiyatdan götürüldü':e.c==='Borc'?inLimit(e)?'Aylıq ödəniş':'Keçmiş borc ödənişi':e.c;
 let v='home',m=nowM(),part='list',kind='all',q='',ready=false,cur=null,busy=false,undoF,tt,img;
@@ -51,13 +51,24 @@ const tillOf=x=>+x.mo?{till:addM(nowM(),x.mo-1)}:{};
 
 /* ---------- Formalar ---------- */
 function entry(t,k={},extra={}){
+  const ser=t==='g'&&k.i&&DB.map.get('i/'+k.i);
   const debtPay=t==='x'&&k.c==='Borc',flow=t==='s'||t==='w',{id,...old}=k;
-  sheet({title:id?'Yazını düzəlt':t==='g'?'Gəlir əlavə et':'Xərc əlavə et',top:extra.top,note:extra.note||(debtPay?label(k)+'. Silsən, borc yenidən artacaq.':''),
-    fields:[{k:'a',l:'Məbləğ, ₼',t:'money',v:plain(k.a),ph:'0'},...(C[t]&&!debtPay?[{k:'c',l:'Kateqoriya',t:'chips',v:k.c||C[t][0],o:C[t].includes(k.c)||!k.c?C[t]:[...C[t],k.c]}]:[]),{k:'n',l:'Qeyd',v:k.n||'',ph:'İstəyə bağlı'},dateF(k.d,t==='g')],
-    check:x=>!x.a?BADM:t==='w'&&x.a-(k.a||0)>reserve()?'Ehtiyatda bu qədər pul yoxdur.':t==='s'&&reserve()-k.a+x.a<0?'Bu puldan artıq götürmüsən.':t==='g'?x.d>iso(366)?'Bir ildən uzaq tarix seçmə.':'':okDate(x),
-    ok:async x=>{const d=k.d?x.d||iso():dateOf(x);await write([['e/'+(id||DB.id()),{...old,t,a:x.a,c:x.c||k.c||'',n:x.n,d,m:d.slice(0,7),s:k.s||Date.now()}]],id?'Yazı dəyişdirildi.':t==='g'&&d>iso()?`${money(x.a)} gözlənilir, ${dayName(d)} günü gəlirə düşəcək.`:`${money(x.a)} yazıldı.`)},
-    del:id&&(()=>t==='s'&&reserve()<k.a?toast('Bu puldan artıq götürmüsən, silmək olmaz.'):write([['e/'+id,null]],'Yazı silindi.'))});
+  sheet({title:id?'Yazını düzəlt':t==='g'?'Gəlir əlavə et':'Xərc əlavə et',top:extra.top,note:extra.note||(ser?'Bu gəlir hər ay təkrarlanır. Dəyişsən və ya silsən, sonrakı aylara da aid olacaq.':debtPay?label(k)+'. Silsən, borc yenidən artacaq.':''),
+    fields:[{k:'a',l:'Məbləğ, ₼',t:'money',v:plain(k.a),ph:'0'},...(C[t]&&!debtPay?[{k:'c',l:'Kateqoriya',t:'chips',v:k.c||C[t][0],o:C[t].includes(k.c)||!k.c?C[t]:[...C[t],k.c]}]:[]),{k:'n',l:'Qeyd',v:k.n||'',ph:'İstəyə bağlı'},dateF(k.d,t==='g'),...(t==='g'?[{k:'r',l:'Hər ay təkrarlanır',t:'check',v:!!ser}]:[])],
+    check:x=>!x.a?BADM:t==='w'&&x.a-(k.a||0)>reserve()?'Ehtiyatda bu qədər pul yoxdur.':t==='s'&&reserve()-k.a+x.a<0?'Bu puldan artıq götürmüsən.':t==='g'?x.d>iso(366)?'Bir ildən uzaq tarix seçmə.':ser&&x.d&&x.d.slice(0,7)!==k.m?'Təkrarlanan gəlirin yalnız gününü dəyişə bilərsən.':'':okDate(x),
+    ok:async x=>{const d=k.d?x.d||iso():dateOf(x);const eid=id||DB.id(),e={...old,t,a:x.a,c:x.c||k.c||'',n:x.n,d,m:d.slice(0,7),s:k.s||Date.now()};await write(t==='g'?series(eid,e,x.r,k):[['e/'+eid,e]],id?'Yazı dəyişdirildi.':t==='g'&&d>iso()?`${money(x.a)} gözlənilir, ${dayName(d)} günü gəlirə düşəcək.`:`${money(x.a)} yazıldı.`)},
+    del:id&&(()=>t==='s'&&reserve()<k.a?toast('Bu puldan artıq götürmüsən, silmək olmaz.'):write([['e/'+id,null],...(ser?[['i/'+k.i,null],...later(k).map(e=>['e/'+e.id,null])]:[])],ser?'Gəlir və sonrakı təkrarları silindi.':'Yazı silindi.'))});
   cur.opened=iso();
+}
+// Təkrarlanan gəlirin hələ gəlməmiş sonrakı yazıları
+const later=k=>k.i?entries().filter(e=>e.i===k.i&&e.id!==k.id&&e.m>k.m&&isFuture(e)):[];
+// Gəlir yazısını təkrarı ilə birlikdə saxlamaq üçün yazılacaqlar
+function series(eid,e,rep,old={}){
+  const s0=old.i&&DB.map.get('i/'+old.i),next=later(old);
+  if(!rep){const{i,...x}=e;return[['e/'+eid,x],...(s0?[['i/'+old.i,null],...next.map(n=>['e/'+n.id,null])]:[])]}
+  const sid=s0?old.i:DB.id(),day=s0&&e.d===old.d?s0.day:+e.d.slice(8),s={n:e.n,c:e.c,a:e.a,day,s:e.s,last:s0?.last||e.m};
+  const g=grow(sid,s,!s0);
+  return[['e/'+eid,{...e,i:sid}],...next.map(({id,...n})=>['e/'+id,{...n,a:e.a,c:e.c,n:e.n,d:dueOn(n.m,day)}]),...(g.length?g:[['i/'+sid,s]])];
 }
 function loan(k){ // borc aldım
   const D=debts(),{id,...old}=k||{};
@@ -102,10 +113,10 @@ function payDue(o){
     ok:async x=>{const t=dateOf(x);await write([['e/'+DB.id(),{t:'x',a:x.a,c:'Borc',n:o.n,d:t,m:t.slice(0,7),s:Date.now(),p:o.id,pm:o.m,...(o.debt?{b:o.b}:{})}]],`${money(x.a)} ödənildi.`)}});
   cur.opened=iso();
 }
-const one=(title,l,key,note)=>sheet({title,note,fields:[{k:'a',l,t:'money',v:plain(settings()[key]),ph:'0'}],check:x=>x.a?'':BADM,ok:x=>write([['settings',{...settings(),[key]:x.a}]],'Saxlandı.'),del:key==='goal'&&settings().goal&&(()=>{const{goal,...s}=settings();return write([['settings',s]],'Hədəf silindi.')})});
+const one=(title,l,key,note)=>sheet({title,note,fields:[{k:'a',l,t:'money',v:plain(settings()[key]),ph:'0'}],check:x=>x.a?'':BADM,ok:x=>{const{auto,...s}=settings();return write([['settings',{...(key==='limit'?s:settings()),[key]:x.a}]],'Saxlandı.')},del:key==='goal'&&settings().goal&&(()=>{const{goal,...s}=settings();return write([['settings',s]],'Hədəf silindi.')})});
 function opts(){
   let t=0;try{t=+localStorage.bak||0}catch{}const n=Math.floor((Date.now()-t)/864e5);
-  sheet({title:'Ayarlar',top:`<div class="list"><button type="button" class="item" data-act="limit"><span>Aylıq limit</span><b class="num">${settings().limit?money(settings().limit):'Yaz'}</b></button>
+  sheet({title:'Ayarlar',top:`<div class="list"><button type="button" class="item" data-act="limit"><span>Aylıq limit</span><b class="num">${settings().auto?'Plana görə':settings().limit?money(settings().limit):'Yaz'}</b></button>
 <button type="button" class="item" data-act="copy"><span>Claude üçün hesabatı kopyala<small>Sonra Claude söhbətinə yapışdır</small></span></button>
 <button type="button" class="item" data-act="exp"><span>Ehtiyat nüsxə çıxar<small>${t?`Son nüsxə: ${n?n+' gün əvvəl':'bu gün'}`:'Hələ çıxarmamısan'}</small></span></button>
 <button type="button" class="item" data-act="imp"><span>Nüsxədən yüklə</span></button></div><p class="soft sm">Yazılar yalnız bu telefonda saxlanır. Ayda bir dəfə nüsxə çıxar.</p><p class="soft sm">${E(offline)}</p>`});
@@ -123,10 +134,19 @@ const V={
     else if(r.share<=0){over=true;h='Aylıq limit bitib';b=money(0);s=r.ev+r.fix>r.limit?`Ödənişlərlə birlikdə limiti ${money(r.ev+r.fix-r.limit)} aşırsan.`:'Ayın sonuna qədər yeni xərcdən çəkin.'}
     else if(r.left<0){over=true;h='Bu günün həddini aşmısan';b=money(-r.left);s=`Bu günə ${money(r.share)} düşürdü, ${money(r.evToday)} xərcləmisən.`}
     const line=(t,a,sg)=>a?`<div class="item"><span>${t}</span><b class="num">${sg}${money(Math.abs(a))}</b></div>`:'';
-    return`<section class="hero${over?' over':''}"><p>${h}</p><p class="big">${b}</p><p>${s}</p>${r.limit?bar(r.spent/r.limit,r.need/r.limit)+`<p class="sm">${money(r.spent)} / ${money(r.limit)}${r.need?`, ödənişlərə ayrılıb ${money(r.need)}`:''}</p>`:''}${btn('limit',r.limit?'Limiti dəyiş':'Limit yaz')}</section>
+    return`<section class="hero${over?' over':''}"><p>${h}</p><p class="big">${b}</p><p>${s}</p>${r.limit?bar(r.spent/r.limit,r.need/r.limit)+`<p class="sm">${money(r.spent)} / ${money(r.limit)}${r.need?`, ödənişlərə ayrılıb ${money(r.need)}`:''}</p>`:''}${settings().auto?btn('go','Limit plana görədir','plan'):btn('limit',r.limit?'Limiti dəyiş':'Limit yaz')}</section>
 <div class="quick">${[['addx','out','Xərc'],['addg','in','Gəlir'],['loan','loan','Borc'],['shot','shot','Çek']].map(([a,i,t])=>`<button type="button" class="glass" data-act="${a}">${ic(i)}${t}</button>`).join('')}</div>
 <div class="tiles">${[['debts','Ümumi borc',left,left?plan?`ayda ${money(plan)} ödə`:'müddət seç':'borcun yoxdur'],['dues','Bu ay ödəməliyəm',need,late?`<span class="red">${late} ödəniş gecikib</span>`:U.length?need?'qalıb':'hamısı ödənilib':'ödəniş əlavə et'],['inc','Bu ayın gəliri',r.income,next?`${dayName(next.d)}: ${money(next.a)} gözlənilir`:r.income?monthName(r.m):'gəlir əlavə et'],['save','Ehtiyat',res,settings().goal?`hədəf ${money(settings().goal)}`:'pul ayır']].map(([a,t,n,x])=>`<button type="button" class="tile glass" data-act="go" data-i="${a}"><span class="sm soft">${t}</span><b>${money(n)}</b><span class="sm soft">${x}</span></button>`).join('')}</div>
 <section class="glass pad"><div class="row"><h2>Bu ayın qalığı</h2><b class="num ${r.balance<0?'red':''}">${money(r.balance)}</b></div><div class="list" style="margin-top:6px">${line('Gəlir',r.income,'+')}${line('Alınan borc',r.took,'+')}${line('Xərc və aylıq ödənişlər',r.spent,'−')}${line('Keçmiş borc ödənişi',r.old,'−')}${line(r.saved<0?'Ehtiyatdan götürülən':'Ehtiyata ayrılan',r.saved,r.saved<0?'+':'−')}</div></section>`},
+  plan(){
+    const p=plan(),s=p.steady,auto=settings().auto,now=nowM(),line=(t,a,sg='')=>`<div class="item"><span>${t}</span><b class="num">${sg}${money(a)}</b></div>`;
+    const ones=[...entries().filter(e=>e.t==='g'&&!e.i&&e.m>=now).map(e=>['repg',e.id,e.n||e.c,e.a,e.d,1]),...dues().filter(o=>!o.rep&&o.m>=now).map(o=>['repp',o.id,o.n,o.a,o.d])];
+    const small=debts().filter(d=>d.left).sort((a,b)=>a.left-b.left)[0],months=s?.toRes?Math.ceil((p.goal-p.res)/s.toRes):0;
+    return`<section class="hero${p.short?' over':''}">${p.short?`<p>Pul çatmır</p><p class="big">${money(p.short.a)}</p><p>${dayName(p.short.d)} gününə qədər ödənişlər gəlirdən çoxdur. Bir ödənişi bölməyə və ya gecikdirməyə razılaş, ya da əlavə gəlir tap.</p>`:`<p>${p.capped?'Plana görə gündə':`${dayName(p.until)} gününə qədər gündə`}</p><p class="big">${money(p.rate)}</p><p>Bundan çox xərcləməsən, bütün ödənişlərə pul çatacaq.</p>`}${auto?'<p class="sm">Aylıq limit hər gün plana görə özü hesablanır.</p>'+btn('autooff','Limiti özüm yazım'):btn('auto','Limiti plana uyğunlaşdır: '+money(p.limit))}</section>
+<section class="glass pad card"><div class="row"><h2>Əlində olan pul</h2><b class="num ${p.cash<0?'red':''}">${money(p.cash)}</b></div><p class="soft sm">${p.noCash?`${dayName(p.first)} gününə qədər əlində pul görünmür. Varsa, yaz ki, plan düzgün olsun.`:'Yazılarından hesablanıb. Uyğun gəlmirsə, düzəlt.'}</p><div class="act">${btn('cash','Düzəlt')}</div></section>
+${s?`<section class="glass pad card"><h2>Adi ayda</h2><div class="list">${line('Daimi gəlir',s.income,'+')}${line('Aylıq ödənişlər',s.pay,'−')}${line(`Gündəlik xərc<small>gündə ${money(s.day)}</small>`,s.daily)}${s.toRes?line(`Ehtiyata ayır<small>hədəf ${money(p.goal)}, təxminən ${monthName(addM(now,months))} ayında dolur</small>`,s.toRes):''}${s.toDebt?line(`Krediti tez bağlamağa<small>${small?`əvvəl ${E(small.n)}, qalıb ${money(small.left)}`:'qalığını Borclar bölməsinə yaz'}</small>`,s.toDebt):''}</div>${s.free<=0?'<p class="red">Daimi gəlir aylıq ödənişlərə çatmır. Ödənişi azaltmaq və ya əlavə gəlir tapmaq lazımdır.</p>':''}${!settings().goal&&s.toRes?`<div class="act">${btn('goalset','Ehtiyat hədəfi qoy: '+money(p.goal),p.goal)}</div>`:''}</section>`:'<section class="glass pad card"><h2>Adi ayda</h2><p class="soft">Hər ay gələn gəlirini aşağıda seç, aylıq bölgünü hesablayım.</p></section>'}
+${p.days.length?`<section class="glass pad"><h2>Nə vaxt nə etməli</h2><p class="soft sm">Qalan məbləğdən gündəlik xərc çıxılıb.</p><div class="list">${p.days.map(d=>`<div style="padding:12px 0"><div class="row"><b>${dayName(d.d)}</b><span class="soft sm">qalır ${money(d.left)}</span></div>${d.in.map(e=>`<div class="row"><span>${E(e.n)}</span><span class="num red">+${money(e.a)}</span></div>`).join('')}${d.out.map(e=>`<div class="row"><span>${E(e.n)} ödə</span><span class="num">−${money(e.a)}</span></div>`).join('')}${d.hold?`<p class="sm soft">Növbəti gəlirə qədər ödənişlər üçün ${money(d.hold)} saxla.</p>`:''}</div>`).join('')}</div></section>`:''}
+${ones.length?`<section class="glass pad"><h2>Hansılar hər ay olur?</h2><p class="soft sm">Bir dəfəlikdirsə, toxunma.</p><div class="list">${ones.map(([a,i,n,x,d,g])=>`<div class="item"><span>${E(n)}<small>${g?'Gəlir':'Ödəniş'}, ${dayName(d)}, ${money(x)}</small></span>${btn(a,'Hər ay',i)}</div>`).join('')}</div></section>`:''}`},
   debts(){
     const D=debts(),left=sum(D,d=>d.left),plan=sum(D,d=>d.plan),none=D.filter(d=>d.left&&!d.plan).length,end=D.filter(d=>d.left&&d.end).map(d=>d.end).sort().at(-1),tot=sum(D,d=>d.total),paid=sum(D,d=>d.paid);
     return`<section class="hero"><p>Ümumi borcum</p><p class="big">${money(left)}</p>${tot?bar(paid/tot)+`<p class="sm">${money(tot)} borcdan ${money(paid)} ödənilib</p>`:''}${left?plan?`<p style="margin-top:8px">Ayda ödəməliyəm</p><p class="mid">${money(plan)}</p><p class="sm">${none?`${none} borcun müddəti seçilməyib, bura daxil deyil.`:`Belə ödəsən, ${monthName(end)} ayında borcun bitir.`}</p>`:'<p>Borclarına müddət seç, ayda nə qədər ödəməli olduğunu görəcəksən.</p>':''}</section>
@@ -180,6 +200,11 @@ const A={
   due:i=>due(i&&findDue(i)),paydue:i=>payDue(findDue(i)),
   edit(i){const e=entries().find(e=>e.id===i);if(e)e.t==='d'?loan(e):entry(e.t,e)},
   month(i){m=addM(m,+i);render()},part(i){part=i;render()},kind(i){kind=i;render()},
+  auto:()=>write([['settings',{...settings(),auto:1}]],'Limit indi plana görə hesablanır.').catch(fail),
+  autooff:()=>A.limit(),goalset:i=>write([['settings',{...settings(),goal:+i}]],'Ehtiyat hədəfi qoyuldu.').catch(fail),
+  repg(i){const{id,...e}=entries().find(e=>e.id===i);write(series(id,e,true),`${e.n||e.c} hər ay təkrarlanacaq.`).catch(fail)},
+  repp(i){const p=DB.map.get('p/'+i);write([['p/'+i,{...p,rep:true}]],`${p.n} hər ay təkrarlanacaq.`).catch(fail)},
+  cash(){sheet({title:'Əlində olan pul',note:'Nağd və kartdakı pulu birlikdə yaz. Ehtiyata ayırdığını əlavə etmə.',fields:[{k:'a',l:'İndi cəmi, ₼',t:'money',v:plain(Math.max(0,plan().cash)),ph:'0'}],check:x=>x.a||/^0+([.,]0*)?$/.test($('f_a').value.trim())?'':BADM,ok:x=>write([['settings',{...settings(),adj:(settings().adj||0)+x.a-plan().cash}]],'Saxlandı.')})},
   async del(){const s=cur;try{await s.del();if(cur===s)close()}catch(e){fail(e)}},
   exp:()=>backup(),async copy(){try{await navigator.clipboard.writeText(summary());close();toast('Hesabat kopyalandı. Claude söhbətinə yapışdır.')}catch(e){console.error(e);close();toast('Kopyalanmadı. Yenidən yoxla.')}},imp:()=>$('impF').click()
 };
@@ -202,17 +227,18 @@ $('file').onchange=async()=>{
 
 /* ---------- Claude üçün mətn hesabat: yalnız istifadəçi özü kopyalayıb göndərir ---------- */
 function summary(){
-  const now=nowM(),all=entries(),L=['Bu mənim xərc appımın hesabatıdır. Təhlil et: pulum hara gedir, harada qənaət edə bilərəm, borcu necə tez bağlayım.',`Tarix: ${iso()}`,`Aylıq limit: ${settings().limit?money(settings().limit):'yoxdur'}`,`Ehtiyat: ${money(reserve())}${settings().goal?', hədəf '+money(settings().goal):''}`];
+  const now=nowM(),all=entries(),L=['Bu mənim xərc appımın hesabatıdır. Təhlil et: pulum hara gedir, harada qənaət edə bilərəm, borcu necə tez bağlayım.',`Tarix: ${iso()}`,`Aylıq limit: ${monthOf(now).limit?money(monthOf(now).limit):'yoxdur'}`,`Ehtiyat: ${money(reserve())}${settings().goal?', hədəf '+money(settings().goal):''}`];
+  {const p=plan(),s=p.steady;L.push(`Əldə olan pul: ${money(p.cash)}`,p.short?`Plan: ${p.short.d} tarixinə qədər ${money(p.short.a)} çatmır`:`Plan: gündə ${money(p.rate)}${settings().auto?', limit plana görədir':''}`);if(s)L.push(`Adi ay: daimi gəlir ${money(s.income)}, ödənişlər ${money(s.pay)}, gündəlik ${money(s.daily)}, ehtiyata ${money(s.toRes)}, kreditə ${money(s.toDebt)}`)}
   L.push('','AYLAR');for(const k of[...new Set([now,...all.map(e=>e.m)])].filter(k=>k<=now).sort().slice(-12)){const r=monthOf(k);L.push(`${k}: gəlir ${money(r.income)}, alınan borc ${money(r.took)}, gündəlik xərc ${money(r.ev)}, aylıq ödənişlər ${money(r.spent-r.ev)}, keçmiş borc ödənişi ${money(r.old)}, ehtiyata ${money(r.saved)}, qalıq ${money(r.balance)}`)}
   L.push('','BORCLAR',...debts().map(d=>`${d.n}: cəmi ${money(d.total)}, ödənilib ${money(d.paid)}, qalıb ${money(d.left)}${d.plan?`, ayda ${money(d.plan)}, bitir ${d.end}`:''}`));
   L.push('','AYLIQ ÖDƏNİŞLƏR',...dues().map(o=>`${o.n}: ${money(o.a)}, son tarix ${o.d}, ${o.need?'qalıb '+money(o.need):'ödənilib'}${o.rep?', hər ay':''}`));
-  L.push('','YAZILAR (son 3 ay)',...all.filter(e=>e.m>=addM(now,-2)).sort((a,b)=>a.d.localeCompare(b.d)||a.s-b.s).map(e=>`${e.d} ${SIGN[e.t]?'+':'−'}${money(e.a)} ${label(e)}${e.n?' ('+e.n+')':''}${isFuture(e)?' [gözlənilir]':''}`));
+  L.push('','YAZILAR (son 3 ay)',...all.filter(e=>e.m>=addM(now,-2)).sort((a,b)=>a.d.localeCompare(b.d)||a.s-b.s).map(e=>`${e.d} ${SIGN[e.t]?'+':'−'}${money(e.a)} ${label(e)}${e.n?' ('+e.n+')':''}${e.i?' hər ay':''}${isFuture(e)?' [gözlənilir]':''}`));
   return L.join('\n').replace(/\u00a0/g,' ');
 }
 
 /* ---------- Ehtiyat nüsxə ---------- */
 async function backup(){
-  const f=new File([JSON.stringify({app:'xerc',v:2,settings:settings(),debts:table('b/'),dues:table('p/'),entries:entries()})],`xercler-${iso()}.json`,{type:'application/json'});
+  const f=new File([JSON.stringify({app:'xerc',v:3,settings:settings(),incomes:table('i/'),debts:table('b/'),dues:table('p/'),entries:entries()})],`xercler-${iso()}.json`,{type:'application/json'});
   try{
     if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[f]}))await navigator.share({files:[f]});
     else{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
@@ -223,21 +249,24 @@ $('impF').onchange=async()=>{
   const f=$('impF').files[0];$('impF').value='';if(!f)return;let j;try{j=JSON.parse(await f.text())}catch{}
   if(j?.app!=='xerc'||!Array.isArray(j.entries))return toast('Bu fayl appın nüsxəsi deyil.');
   const id=x=>x&&/^[\w-]{1,64}$/.test(x.id),n=x=>Number.isSafeInteger(x)&&x>0,ym=/^20\d\d-(0[1-9]|1[0-2])$/,s=(x,k)=>String(x??'').slice(0,k),arr=x=>Array.isArray(x)?x:[],ref=x=>typeof x==='string'&&/^[\w-]{1,64}$/.test(x);
-  const w=j.entries.filter(e=>id(e)&&'xgdsw'.includes(e.t)&&e.t?.length===1&&n(e.a)&&/^\d{4}-\d\d-\d\d$/.test(e.d)).map(e=>['e/'+e.id,{t:e.t,a:e.a,c:s(e.c,60),n:s(e.n,120),d:e.d,m:e.d.slice(0,7),s:+e.s||0,...(e.r?{r:1}:{}),...(ref(e.b)?{b:e.b}:{}),...(ref(e.p)&&ym.test(e.pm)?{p:e.p,pm:e.pm}:{})}]),count=w.length;
+  const w=j.entries.filter(e=>id(e)&&'xgdsw'.includes(e.t)&&e.t?.length===1&&n(e.a)&&/^\d{4}-\d\d-\d\d$/.test(e.d)).map(e=>['e/'+e.id,{t:e.t,a:e.a,c:s(e.c,60),n:s(e.n,120),d:e.d,m:e.d.slice(0,7),s:+e.s||0,...(e.r?{r:1}:{}),...(ref(e.b)?{b:e.b}:{}),...(ref(e.i)?{i:e.i}:{}),...(ref(e.p)&&ym.test(e.pm)?{p:e.p,pm:e.pm}:{})}]),count=w.length;
   for(const b of arr(j.debts))if(id(b)&&(n(b.a)||b.a===0))w.push(['b/'+b.id,{n:s(b.n,80),a:b.a,s:+b.s||0,...(ym.test(b.till)?{till:b.till}:{})}]);
   for(const p of arr(j.dues))if(id(p)&&n(p.a)&&ym.test(p.m)&&p.day>=1&&p.day<=31)w.push(['p/'+p.id,{n:s(p.n,80),a:p.a,m:p.m,day:Math.floor(p.day),rep:!!p.rep,s:+p.s||0,...(ref(p.b)?{b:p.b}:{})}]);
-  const old=settings(),set={...(n(j.settings?.limit)?{limit:j.settings.limit}:{}),...(n(j.settings?.goal)?{goal:j.settings.goal}:{}),...old};if(Object.keys(set).length)w.push(['settings',set]);
-  try{await write(w,`${count} yazı yükləndi.`);close()}catch(e){fail(e)}
+  for(const g of arr(j.incomes))if(id(g)&&n(g.a)&&ym.test(g.last)&&g.day>=1&&g.day<=31)w.push(['i/'+g.id,{n:s(g.n,120),c:s(g.c,60),a:g.a,day:Math.floor(g.day),s:+g.s||0,last:g.last}]);
+  const old=settings(),set={...(j.settings?.auto?{auto:1}:{}),...(Number.isSafeInteger(j.settings?.adj)?{adj:j.settings.adj}:{}),...(n(j.settings?.limit)?{limit:j.settings.limit}:{}),...(n(j.settings?.goal)?{goal:j.settings.goal}:{}),...old};if(Object.keys(set).length)w.push(['settings',set]);
+  try{await write(w,`${count} yazı yükləndi.`);close();await more()}catch(e){fail(e)}
 };
 
 /* ---------- Başlanğıc ---------- */
 let offline='İnternetsiz rejim hazırlanır…',seen=iso();
-const tick=()=>{if(iso()===seen)return;if(m===seen.slice(0,7))m=nowM();seen=iso();render()};setInterval(tick,60000);document.addEventListener('visibilitychange',tick);
+// Yeni ay gələndə təkrarlanan gəlirlərin növbəti yazılarını yarat
+const more=async()=>{const w=table('i/').flatMap(({id,...s})=>grow(id,s));if(w.length)await DB.put(w)};
+const tick=()=>{if(iso()===seen)return;more().catch(fail);if(m===seen.slice(0,7))m=nowM();seen=iso();render()};setInterval(tick,60000);document.addEventListener('visibilitychange',tick);
 const note=s=>{$('note').hidden=!s;$('note').textContent=s};
 (async()=>{
   render();
   try{await DB.load()}catch(e){console.error(e);return note('Yaddaş açılmadı. Gizli (private) rejimdə app işləmir.')}
-  ready=true;DB.onchange(render);render();navigator.storage?.persist?.().catch(()=>{});
+  await more().catch(e=>console.error(e));ready=true;DB.onchange(render);render();navigator.storage?.persist?.().catch(()=>{});
   // Safari ilə ikonun yaddaşı ayrıdır, ona görə əvvəl ikon qoyulmalıdır
   if(!matchMedia('(display-mode:standalone)').matches&&!navigator.standalone&&/iPhone|iPad|Android/.test(navigator.userAgent))note('Xərc yazmazdan əvvəl appı ekrana qoy: Paylaş menyusundan "Ana ekrana əlavə et" seç, sonra ikondan aç.');
   if(!('serviceWorker'in navigator))return offline='Bu brauzerdə internetsiz rejim yoxdur.';

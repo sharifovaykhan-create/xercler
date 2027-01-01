@@ -23,7 +23,7 @@ function debts(E=entries()){
     let plan=0,end='',late=false;
     if(left&&due){plan=Math.min(due.a,open);const rest=Math.max(0,left-Math.max(0,due.a-paidNow)),first=due.m>now?due.m:now;end=addM(first,Math.ceil((first>now?Math.max(0,left-due.a):rest)/due.a))}
     else if(left&&b.till){late=b.till<now;plan=Math.ceil(open/Math.max(1,diffM(now,b.till)+1));end=late?now:b.till}
-    return{...b,took,paid,total,left,due,plan,end,late};
+    return{...b,took,paid,paidNow,total,left,due,plan,end,late};
   }).sort((a,b)=>!a.left-!b.left||a.s-b.s);
 }
 
@@ -52,8 +52,8 @@ const isFuture=e=>e.t==='g'&&e.d>iso();
 const upcoming=()=>entries().filter(isFuture).sort((a,b)=>a.d.localeCompare(b.d));
 const lastM=()=>upcoming().at(-1)?.m||nowM();
 
-function monthOf(m){
-  const all=entries(),E=all.filter(e=>e.m===m),P=table('p/'),by=t=>sum(E.filter(e=>e.t===t)),now=nowM(),cur=m===now,today=iso(),limit=settings().limit||0;
+function monthOf(m,raw){
+  const all=entries(),E=all.filter(e=>e.m===m),P=table('p/'),by=t=>sum(E.filter(e=>e.t===t)),now=nowM(),cur=m===now,today=iso(),limit=(!raw&&cur&&settings().auto?plan().limit:settings().limit)||0;
   const X=E.filter(e=>inLimit(e,P)),V=X.filter(e=>e.c!=='Borc'),spent=sum(X),ev=sum(V),old=by('x')-spent,evToday=sum(V.filter(e=>e.d===today));
   const need=cur?sum(dues(all).filter(o=>o.m<=now),o=>o.need):0,fix=spent-ev+need,daysLeft=dimOf(m)-(+today.slice(8))+1;
   const share=Math.floor((limit-fix-(ev-evToday))/daysLeft);
@@ -61,3 +61,43 @@ function monthOf(m){
   r.balance=r.income+r.took-spent-old-r.saved;return r;
 }
 const reserve=()=>{const E=entries();return sum(E.filter(e=>e.t==='s'))-sum(E.filter(e=>e.t==='w'))};
+
+// Təkrarlanan gəlir: növbəti aya qədər yazılar əvvəlcədən yaradılır. s.last = yaradılmış son ay.
+function grow(id,s,onlyFuture){
+  const w=[],to=addM(nowM());let m=s.last;
+  while(m<to){m=addM(m);const d=dueOn(m,s.day);if(!onlyFuture||d>iso())w.push([`e/${id}-${m}`,{t:'g',a:s.a,c:s.c,n:s.n,d,m,s:s.s,i:id}])}
+  return m===s.last?[]:[...w,['i/'+id,{...s,last:m}]];
+}
+
+// Plan: əldəki pul, gözlənilən gəlir və ödənişlərə görə gündə nə qədər xərcləmək olar.
+// Hər gəlirdən bir gün əvvəl pul mənfiyə düşməməlidir, ən dar yer gündəlik məbləği təyin edir.
+function plan(){
+  const all=entries(),today=iso(),now=nowM(),S=settings(),D=debts(all),U=dues(all,D),r=monthOf(now,true),P=table('p/').filter(v=>v.rep);
+  const cash=(S.adj||0)+sum(all.filter(e=>e.d<=today),e=>'gdw'.includes(e.t)?e.a:-e.a),money0=cash+r.evToday;
+  const inc=upcoming().filter(e=>e.m<=addM(now)).map(e=>({d:e.d,a:e.a,n:e.n||e.c,in:true})),end=inc.length?inc.at(-1).d.slice(0,7):now;
+  const pays=U.filter(o=>o.need&&o.m<=end).map(o=>({d:o.d<today?today:o.d,a:o.need,n:o.n}));
+  for(const v of P){ // növbəti ayın təkrarlanan ödənişləri hələ siyahıda deyil
+    const debt=v.b&&D.find(d=>d.id===v.b);let rest=debt?debt.left-sum(U.filter(o=>o.id===v.id),o=>o.need):Infinity;
+    for(let m=addM(v.m>now?v.m:now);m<=end;m=addM(m)){const a=Math.min(v.a,Math.max(0,rest));rest-=a;if(a)pays.push({d:dueOn(m,v.day),a,n:v.n})}}
+  for(const d of D)if(d.left&&!d.due&&d.plan){let rest=d.left;for(let m=now;m<=end;m=addM(m)){const a=Math.min(rest,Math.max(0,d.plan-(m===now?d.paidNow:0)));rest-=a;if(a)pays.push({d:dueOn(m,31),a,n:d.n})}}
+  const before=d=>{const x=new Date(d+'T12:00');x.setDate(x.getDate()-1);return x.getFullYear()+'-'+p2(x.getMonth()+1)+'-'+p2(x.getDate())};
+  const first=inc[0]?.d,noCash=!!first&&money0<=0,ends=[...new Set([...inc.map(e=>before(e.d)),dueOn(end,31)])].filter(c=>c>=today).sort();
+  let rate=Infinity,until='',short=null;
+  for(const c of ends){
+    const have=money0+sum(inc.filter(e=>e.d<=c))-sum(pays.filter(e=>e.d<=c));
+    if(have<0&&(!short||have<-short.a)&&!(noCash&&c<first&&!pays.some(e=>e.d<=c)))short={d:c,a:-have};
+    if(noCash&&c<first)continue;
+    const x=have/(daysTo(c)+1);if(x<rate){rate=x;until=c}}
+  // Adi ay: hər ay təkrarlanan gəlir və ödənişlər
+  const RI=sum(table('i/')),RP=sum(P.filter(v=>!v.b||!D.some(d=>d.id===v.b&&!d.left)))+sum(D.filter(d=>!d.due),d=>d.plan),goal=S.goal||Math.max(1,Math.ceil(RP/5000))*5000,res=reserve();
+  let steady=null;
+  if(RI){const free=RI-RP,save=Math.max(0,Math.min(free/3,free-30000)),ten=x=>Math.floor(x/1000)*1000,toRes=res>=goal?0:Math.min(goal-res,Math.round(save/2000)*1000),toDebt=ten(save-toRes);
+    steady={income:RI,pay:RP,free,toRes,toDebt,daily:Math.max(0,free-toRes-toDebt)};steady.day=Math.floor(steady.daily/31)}
+  const capped=!!steady&&steady.free>0&&steady.day<rate;if(capped)rate=steady.day;
+  rate=Math.max(0,Math.floor(rate));
+  const limit=r.ev-r.evToday+r.fix+rate*(dimOf(now)-(+today.slice(8))+1);
+  const days=[...new Set([...inc,...pays].map(e=>e.d))].sort().map(d=>{
+    const I=inc.filter(e=>e.d===d),O=pays.filter(e=>e.d===d),next=inc.find(e=>e.d>d)?.d;
+    return{d,in:I,out:O,left:money0+sum(inc.filter(e=>e.d<=d))-sum(pays.filter(e=>e.d<=d))-rate*daysTo(d),hold:I.length?sum(pays.filter(e=>e.d>d&&(!next||e.d<next))):0}});
+  return{cash,noCash,first,rate,until,capped,short,limit,days,steady,goal,res};
+}

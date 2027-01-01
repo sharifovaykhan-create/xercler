@@ -1,5 +1,5 @@
 // Yaddaş: IndexedDB "xerc" bazası, "kv" cədvəli. Formatlar (telefonda real məlumat var, dəyişmə!):
-// settings {limit,goal} | e/<id> yazı | b/<id> borc | p/<id> aylıq ödəniş
+// settings {limit,goal,auto,adj} | i/<id> hər ay təkrarlanan gəlir | e/<id> yazı | b/<id> borc | p/<id> aylıq ödəniş
 // Yazı növləri t: x xərc və ödəniş, g gəlir, d borc aldım, s ehtiyata ayırdım, w ehtiyatdan götürdüm. Məbləğlər qəpiklə.
 // Hər əməliyyat üçün yeni əlaqə açılır, çünki iPhone arxa planda köhnəsini bağlayır.
 const DB=(()=>{

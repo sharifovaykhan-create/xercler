@@ -50,7 +50,8 @@ header{display:flex;justify-content:space-between;align-items:center;gap:12px;pa
 .three{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.three b{display:block;font:600 clamp(13px,3.9vw,17px)/1.35 var(--num);letter-spacing:-.05em}
 .days{position:relative;display:flex;align-items:flex-end;gap:3px;height:130px;margin-top:26px;border-bottom:1px solid var(--line)}.days i{flex:1;border-radius:4px 4px 0 0;background:#f4a3ae}.days i.hi{background:var(--red)}
 .days s{position:absolute;inset-inline:0;border-top:1.5px dashed var(--soft);text-decoration:none}.days span{position:absolute;right:0;bottom:3px;font-size:13px;color:var(--soft)}
-#tabs{position:fixed;z-index:5;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 10px);width:min(568px,calc(100vw - 24px));display:grid;grid-template-columns:repeat(5,1fr);border-radius:28px;padding:6px;background:#fffc}
+@media(max-width:350px){#tabs button{font-size:12px!important}}
+#tabs{position:fixed;z-index:5;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 10px);width:min(568px,calc(100vw - 24px));display:grid;grid-template-columns:repeat(6,1fr);border-radius:28px;padding:6px;background:#fffc}
 #tabs button{border-radius:22px;display:grid;justify-items:center;gap:2px;padding:7px 0 6px;font-size:13px;font-weight:600;color:var(--soft)}
 #tabs [aria-current=page]{background:var(--red);color:#fff;box-shadow:0 6px 16px #c4142d4d}
 dialog{border:0;padding:0;margin:auto auto 0;width:100%;max-width:600px;max-height:92vh;max-height:92dvh;overflow:auto;overscroll-behavior:contain;border-radius:30px 30px 0 0;color:var(--ink);background:#fff5f4eb;-webkit-backdrop-filter:blur(30px) saturate(170%);backdrop-filter:blur(30px) saturate(170%);box-shadow:0 -14px 50px #2a0d1433,inset 0 1px 0 #fff}
