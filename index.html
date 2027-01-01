@@ -28,7 +28,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px cla
 #hero{background:var(--mint);border-radius:24px;padding:28px 24px;display:grid;gap:8px;justify-items:start}
 #hero.over{background:var(--rose)}
 #big{font-size:clamp(44px,7vw,64px);font-weight:600;line-height:1.1;letter-spacing:-.035em;overflow-wrap:anywhere}
-#lim{width:100%;margin-top:10px}.track{height:6px;background:light-dark(#0001,#fff2);border-radius:3px;overflow:hidden}.track i{display:block;height:100%;background:var(--ink);border-radius:3px}
+#lim .track{display:flex}#lim .track i{border-radius:0;flex:none}#bar2{opacity:.3}#lim{width:100%;margin-top:10px}.track{height:6px;background:light-dark(#0001,#fff2);border-radius:3px;overflow:hidden}.track i{display:block;height:100%;background:var(--ink);border-radius:3px}
 #lim div+div{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;font-size:14px;gap:0 12px}
 #limB{background:none;padding:0;text-decoration:underline;text-underline-offset:3px}
 #limF{display:flex;gap:8px;align-items:end;width:100%}#limF label{flex:1;color:inherit}#limF input{background:var(--bg)}#limF button{min-height:48px}
@@ -73,7 +73,7 @@ footer{border-top:1px solid var(--line);padding-top:20px}footer .act{margin:10px
 <main class="in">
 <div class="col a">
 <section id="hero"><p id="hl"></p><p id="big"></p><p id="sub"></p>
-<div id="lim"><div class="track"><i id="bar"></i></div><div><span id="limT"></span><button id="limB" type="button">Limiti dəyiş</button></div></div>
+<div id="lim"><div class="track"><i id="bar"></i><i id="bar2"></i></div><div><span id="limT"></span><button id="limB" type="button">Limiti dəyiş</button></div></div>
 <form id="limF" hidden><label>Aylıq limit, ₼<input id="limI" inputmode="decimal" autocomplete="off" placeholder="1000"></label><button class="main">Saxla</button></form></section>
 <button id="snap" class="main" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></svg><span id="snapT">Çekin şəklini at</span></button>
 <input id="file" type="file" accept="image/jpeg,image/png,image/webp" hidden>
@@ -95,7 +95,7 @@ footer{border-top:1px solid var(--line);padding-top:20px}footer .act{margin:10px
 <label class="chk"><input id="pR" type="checkbox">Hər ay təkrarlanır</label><label id="pBL">Keçmiş borcdan çıxılsın<select id="pB"></select></label><p id="pE" role="alert" hidden></p>
 <div class="act"><button class="main">Saxla</button><button type="button" id="pX">Bağla</button><button type="button" id="pK" hidden>Sil</button></div></form>
 <button type="button" id="pAdd">Ödəniş əlavə et</button></section>
-<section id="debts" class="box"><div class="lh"><h2>Keçmiş borclar</h2><b id="dSum"></b></div><p class="soft" style="font-size:14px">Borc ödənişi aylıq limitə qarışmır.</p>
+<section id="debts" class="box"><div class="lh"><h2>Keçmiş borclar</h2><b id="dSum"></b></div><p class="soft" style="font-size:14px">Yuxarıdakı siyahıda olmayan borc ödənişi limitə qarışmır.</p>
 <div id="dL"></div>
 <form id="dF" novalidate hidden><h2 id="dT"></h2><label id="dNL">Kimə və ya nəyə<input id="dN" maxlength="60" autocomplete="off" placeholder="Məsələn, bank krediti"></label><label><span id="dAL"></span><input id="dA" inputmode="decimal" autocomplete="off" placeholder="0"></label><p id="dE" role="alert" hidden></p>
 <div class="act"><button class="main">Saxla</button><button type="button" id="dX">Bağla</button><button type="button" id="dD" hidden>Borcu sil</button></div></form>
@@ -103,7 +103,7 @@ footer{border-top:1px solid var(--line);padding-top:20px}footer .act{margin:10px
 </div>
 <div class="col">
 <section class="sum"><div>Gəlir<b id="sG"></b></div><div>Xərc<b id="sX"></b></div><div>Qalıq<b id="sQ"></b></div><p id="sB" style="grid-column:1/-1" hidden></p></section>
-<section><h2>Günlük xərclər</h2><div id="days"></div><div class="ax"><span>1</span><span>15</span><span id="last"></span></div></section>
+<section><h2>Günlük xərclər</h2><p class="soft" id="dayT" style="font-size:14px" hidden>Aylıq ödənişlər bura daxil deyil.</p><div id="days"></div><div class="ax"><span>1</span><span>15</span><span id="last"></span></div></section>
 <section><h2>Pul hara gedir</h2><div id="cats"></div></section>
 <section><div class="lh"><h2>Yazılar</h2><input id="q" type="search" aria-label="Yazılarda axtar" placeholder="Axtar"></div><div id="rows"></div></section>
 <footer><h2>Ehtiyat nüsxə</h2><p class="soft" id="bakT"></p><div class="act"><button id="exp" type="button">Nüsxə çıxar</button><button id="imp" type="button">Nüsxədən yüklə</button></div><input id="impF" type="file" accept=".json,application/json" hidden><p class="soft" id="ready">İnternetsiz rejim hazırlanır…</p></footer>
@@ -142,40 +142,44 @@ function form(){
 function reset(){st.edit=null;draft=null;st.touched=false;$('amt').value=$('txt').value='';$('err').hidden=true;form()}
 function edit(k){if(k.id){draft=null;res=[];cards()}Object.assign(st,{t:k.t,c:k.c,edit:k.id?k:null,touched:true,open:true});$('amt').value=k.a?plain(k.a):'';$('txt').value=k.n||'';$('date').value=k.d;$('err').hidden=true;form();$('form').scrollIntoView({block:'nearest'});$('amt').focus({preventScroll:true})}
 
+// Limitə nə düşür: adi xərclər və "Bu ay ödəməliyəm" siyahısının ödənişləri. Yalnız keçmiş borca yazılan ödəniş düşmür.
+const inLim=e=>e.c!=='Borc'||!!e.p||!!(e.b&&db&&[...db.all()].some(([k,v])=>k.startsWith('p/')&&v.b===e.b&&(v.rep?v.m<=e.m:v.m===e.m)));
+const label=e=>e.c==='Borc'?inLim(e)?'Aylıq ödəniş':'Keçmiş borc':e.c;
 function draw(){
   const today=iso(),now=today.slice(0,7),cur=st.m===now,[y,mo]=st.m.split('-').map(Number),dim=new Date(y,mo,0).getDate();
   $('mon').textContent=M[mo-1]+' '+y;$('next').disabled=st.m>=now;
-  const X=items.filter(e=>e.t==='x'&&e.c!=='Borc'),sum=a=>a.reduce((s,e)=>s+e.a,0),sx=sum(X),sg=sum(items.filter(e=>e.t==='g'));
-  $('sG').textContent=money(sg);$('sX').textContent=money(sx);const sb=sum(items.filter(e=>e.t==='x'&&e.c==='Borc'));$('sQ').textContent=money(sg-sx-sb);$('sB').hidden=!sb;$('sB').textContent=`Bu ay borca ödənilib: ${money(sb)}. Limitə daxil deyil, qalıqdan çıxılıb.`;
+  const X=items.filter(e=>e.t==='x'&&inLim(e)),V=X.filter(e=>e.c!=='Borc'),sum=a=>a.reduce((s,e)=>s+e.a,0),sx=sum(X),sg=sum(items.filter(e=>e.t==='g'));
+  $('sG').textContent=money(sg);$('sX').textContent=money(sx);const sb=sum(items.filter(e=>e.t==='x'&&!inLim(e)));$('sQ').textContent=money(sg-sx-sb);$('sB').hidden=!sb;$('sB').textContent=`Bu ay keçmiş borca ödənilib: ${money(sb)}. Limitə daxil deyil, qalıqdan çıxılıb.`;
   // Günlük hədd: limitdən qalan pul qalan günlərə bölünür
-  const ready=loaded&&limKnown,spT=sum(X.filter(e=>e.d===today)),d=+today.slice(8),share=Math.floor((limit-(sx-spT))/(dim-d+1)),left=share-spT;
+  const ready=loaded&&limKnown,ev=sum(V),spT=sum(V.filter(e=>e.d===today)),need=cur&&db?dues().filter(o=>o.m<=now).reduce((s,o)=>s+o.need,0):0,fix=sx-ev+need,d=+today.slice(8),share=Math.floor((limit-fix-(ev-spT))/(dim-d+1)),left=share-spT;
   let over=false,hl,big,sub='';
   if(!ready){hl='Bu gün xərcləyə bilərsən';big='…'}
   else if(!limit){hl='Ayda ən çox nə qədər xərcləmək istəyirsən?';big='Limit qoy';sub='Limiti yaz, sayt hər gün nə qədər xərcləyə biləcəyini hesablasın.'}
   else if(!cur){over=sx>limit;hl=over?'Bu ay limiti aşmısan':'Bu ay limitdən qənaət';big=money(Math.abs(limit-sx))}
-  else if(share<=0){over=true;hl='Aylıq limit bitib';big=money(0);sub=sx>limit?`Limitdən ${money(sx-limit)} çox xərcləmisən.`:'Ayın sonuna qədər yeni xərcdən çəkin.'}
+  else if(fix>=limit){over=true;hl='Ödənişlər limiti tam tutur';big=money(0);sub=`Bu ayın ödənişləri ${money(fix)}, limitin ${money(limit)}. Limitə gündəlik xərclər üçün də pul əlavə et.`}
+  else if(share<=0){over=true;hl='Aylıq limit bitib';big=money(0);sub=ev+fix>limit?`Ödənişlərlə birlikdə limiti ${money(ev+fix-limit)} aşırsan.`:'Ayın sonuna qədər yeni xərcdən çəkin.'}
   else if(left<0){over=true;hl='Bu günün həddini aşmısan';big=money(-left);sub=`Bu günə ${money(share)} düşürdü, ${money(spT)} xərcləmisən.`}
   else{hl='Bu gün xərcləyə bilərsən';big=money(left);sub=`Bu günə ${money(share)} düşür, ${money(spT)} xərcləmisən.`}
   $('hero').className=over?'over':'';$('hl').textContent=hl;$('big').textContent=big;$('sub').textContent=sub;$('sub').hidden=!sub;
-  $('lim').hidden=!ready||!limit;$('bar').style.width=(limit?Math.min(100,sx/limit*100):0)+'%';
-  $('limT').textContent=`${money(sx)} / ${money(limit)}`;
+  $('lim').hidden=!ready||!limit;const w1=limit?Math.min(100,sx/limit*100):0;$('bar').style.width=w1+'%';$('bar2').style.width=(limit?Math.min(100-w1,need/limit*100):0)+'%';
+  $('limT').textContent=`${money(sx)} / ${money(limit)}${need?`, ödənişlərə ayrılıb ${money(need)}`:''}`;
   const open=ready&&(!limit||limOpen);$('limF').hidden=!open;$('limB').hidden=open;
 
-  const by=Array(dim).fill(0);X.forEach(e=>by[+e.d.slice(8)-1]+=e.a);
-  const avg=limit/dim,top=Math.max(...by,avg*1.3,1);
-  $('days').innerHTML=by.map((v,i)=>`<i class="${limit&&v>avg?'hi':''}" style="height:${v?Math.max(2,v/top*100):0}%" title="${i+1} ${M[mo-1].toLocaleLowerCase('az')}: ${money(v)}"></i>`).join('')+(limit?`<s style="bottom:${avg/top*100}%"><span>gündə orta ${money(Math.floor(avg))}</span></s>`:'');
+  const by=Array(dim).fill(0);V.forEach(e=>by[+e.d.slice(8)-1]+=e.a);
+  $('dayT').hidden=!fix;const avg=Math.max(0,limit-fix)/dim,top=Math.max(...by,avg*1.3,1);
+  $('days').innerHTML=by.map((v,i)=>`<i class="${avg&&v>avg?'hi':''}" style="height:${v?Math.max(2,v/top*100):0}%" title="${i+1} ${M[mo-1].toLocaleLowerCase('az')}: ${money(v)}"></i>`).join('')+(avg?`<s style="bottom:${avg/top*100}%"><span>gündə orta ${money(Math.floor(avg))}</span></s>`:'');
   $('last').textContent=dim;
-  const g={};X.forEach(e=>g[e.c]=(g[e.c]||0)+e.a);const r=Object.entries(g).sort((a,b)=>b[1]-a[1]);
+  const g={};X.forEach(e=>g[label(e)]=(g[label(e)]||0)+e.a);const r=Object.entries(g).sort((a,b)=>b[1]-a[1]);
   $('cats').innerHTML=r.map(([c,v])=>`<div class="cat"><p><span>${E(c)}</span><b>${money(v)} <span class="soft">${Math.round(v/sx*100)}%</span></b></p><div><i style="width:${v/r[0][1]*100}%"></i></div></div>`).join('')||'<p class="soft" style="margin-top:12px">Xərc yazdıqca kateqoriyalar burada görünəcək.</p>';
   rows();
 }
 function rows(){
-  const q=$('q').value.trim().toLocaleLowerCase('az'),L=items.filter(e=>!q||(e.c+' '+e.n).toLocaleLowerCase('az').includes(q)||(e.i||[]).some(k=>String(k.n).toLocaleLowerCase('az').includes(q))).sort((a,b)=>b.d.localeCompare(a.d)||b.s-a.s);
+  const q=$('q').value.trim().toLocaleLowerCase('az'),L=items.filter(e=>!q||(label(e)+' '+e.n).toLocaleLowerCase('az').includes(q)||(e.i||[]).some(k=>String(k.n).toLocaleLowerCase('az').includes(q))).sort((a,b)=>b.d.localeCompare(a.d)||b.s-a.s);
   let h='',day='';
   for(const e of L){
-    if(e.d!==day){day=e.d;const t=L.filter(k=>k.d===day&&k.t==='x'&&k.c!=='Borc').reduce((s,k)=>s+k.a,0),[y,m,d]=day.split('-').map(Number);
+    if(e.d!==day){day=e.d;const t=L.filter(k=>k.d===day&&k.t==='x'&&inLim(k)).reduce((s,k)=>s+k.a,0),[y,m,d]=day.split('-').map(Number);
       h+=`<div class="day"><span>${day===iso()?'Bu gün':day===iso(-1)?'Dünən':d+' '+M[m-1].toLocaleLowerCase('az')+', '+W[new Date(y,m-1,d).getDay()]}</span><span>${t?'Xərc '+money(t):''}</span></div>`}
-    h+=`<button class="row" data-id="${E(e.id)}" aria-label="Düzəlt: ${E(e.c)}"><span>${E(e.n||e.c)}${e.n?`<small>${E(e.c)}${e.r?', çek':''}${e.c==='Borc'?', limitə daxil deyil':''}</small>`:''}</span><b class="${e.t==='g'?'plus':''}">${e.t==='g'?'+':'−'}${money(e.a)}</b></button>`;
+    h+=`<button class="row" data-id="${E(e.id)}" aria-label="Düzəlt: ${E(e.c)}"><span>${E(e.n||label(e))}${e.n?`<small>${E(label(e))}${e.r?', çek':''}${inLim(e)?'':', limitə daxil deyil'}</small>`:''}</span><b class="${e.t==='g'?'plus':''}">${e.t==='g'?'+':'−'}${money(e.a)}</b></button>`;
   }
   $('rows').innerHTML=h||`<p class="soft" style="padding-top:16px">${!loaded?'Yüklənir…':q?'Heç nə tapılmadı.':'Bu ay hələ yazı yoxdur. Çekin şəklini at və ya əllə yaz.'}</p>`;
 }
@@ -306,7 +310,7 @@ function dues(){
 }
 function drawP(){
   if(!db)return;const now=iso().slice(0,7);occ=dues();const cur=occ.filter(o=>o.m<=now),sum=cur.reduce((s,o)=>s+o.need,0);
-  $('pSum').textContent=cur.length?sum?money(sum):'Hamısı ödənilib':'';$('pS').textContent=cur.length?'Ödəniş aylıq limitə qarışmır.':'Kredit, kirayə və digər ödənişlərini son tarixi ilə yaz. Aylıq limitə qarışmır.';
+  $('pSum').textContent=cur.length?sum?money(sum):'Hamısı ödənilib':'';$('pS').textContent=cur.length?'Bu məbləğ aylıq limitinə daxildir.':'Kredit, kirayə və digər ödənişlərini son tarixi ilə yaz. Aylıq limitdən əvvəlcədən ayrılacaq.';
   $('pL').innerHTML=occ.map((o,i)=>{const n=left(o.d),late=o.need&&n<0,when=!o.need?'ödənilib':n<0?-n+' gün gecikib':n===0?'son gün bu gündür':n===1?'sabah son gündür':n+' gün qalıb';
     return`<div class="debt"><p><span>${E(o.n)}</span><b>${o.need?money(o.need):'✓ '+money(o.paid)}</b></p><p class="${late?'late':'soft'}" style="font-size:14px">${[short(o.d),when,o.rep?'hər ay':''].filter(Boolean).join(', ')}${o.need&&o.paid?`. ${money(o.paid)} ödənilib`:''}</p><div class="act">${o.need&&o.m<=now?`<button type="button" class="main" data-i="${i}" data-f="pay">Ödədim</button>`:''}<button type="button" data-i="${i}" data-f="edit">Düzəlt</button></div></div>`}).join('');
 }
