@@ -47,12 +47,17 @@ function dues(E=entries(),D=debts(E)){
 // Limitə düşənlər: adi xərclər və aylıq ödəniş siyahısındakılar. Yalnız keçmiş borca yazılan ödəniş düşmür.
 const inLimit=(e,P=table('p/'))=>e.t==='x'&&(e.c!=='Borc'||!!e.p||!!(e.b&&P.some(v=>v.b===e.b&&(v.rep?v.m<=e.m:v.m===e.m))));
 
+// Günü çatmamış gəlir: siyahıda görünür, amma qalığa günü çatanda düşür
+const isFuture=e=>e.t==='g'&&e.d>iso();
+const upcoming=()=>entries().filter(isFuture).sort((a,b)=>a.d.localeCompare(b.d));
+const lastM=()=>upcoming().at(-1)?.m||nowM();
+
 function monthOf(m){
   const all=entries(),E=all.filter(e=>e.m===m),P=table('p/'),by=t=>sum(E.filter(e=>e.t===t)),now=nowM(),cur=m===now,today=iso(),limit=settings().limit||0;
   const X=E.filter(e=>inLimit(e,P)),V=X.filter(e=>e.c!=='Borc'),spent=sum(X),ev=sum(V),old=by('x')-spent,evToday=sum(V.filter(e=>e.d===today));
   const need=cur?sum(dues(all).filter(o=>o.m<=now),o=>o.need):0,fix=spent-ev+need,daysLeft=dimOf(m)-(+today.slice(8))+1;
   const share=Math.floor((limit-fix-(ev-evToday))/daysLeft);
-  const r={m,cur,limit,E,X,V,spent,ev,evToday,need,fix,share,left:share-evToday,income:by('g'),took:by('d'),old,saved:by('s')-by('w')};
+  const r={m,cur,limit,E,X,V,spent,ev,evToday,need,fix,share,left:share-evToday,income:sum(E.filter(e=>e.t==='g'&&e.d<=today)),expected:sum(E.filter(isFuture)),took:by('d'),old,saved:by('s')-by('w')};
   r.balance=r.income+r.took-spent-old-r.saved;return r;
 }
 const reserve=()=>{const E=entries();return sum(E.filter(e=>e.t==='s'))-sum(E.filter(e=>e.t==='w'))};
