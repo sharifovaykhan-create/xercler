@@ -59,9 +59,11 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px cla
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);background:var(--ink);color:var(--bg);border-radius:16px;padding:6px 18px;display:flex;gap:14px;align-items:center;min-height:52px}
 #toast button{background:none;text-decoration:underline;padding:0}
 .shot{max-height:300px;overflow:auto;border-radius:12px;margin:6px 0}.shot img{display:block;width:100%}
-#debts{background:var(--fill);border-radius:24px;padding:20px 24px;margin-top:16px}#debts .track{margin-top:6px}#debts .track i{background:var(--go)}
-.debt{padding:14px 0;border-bottom:1px solid var(--line)}.debt p{display:flex;justify-content:space-between;gap:12px;overflow-wrap:anywhere}.debt b{font-weight:600;flex:none}.debt button,#dF button:not(.main),#dAdd{background:var(--bg)}
-#dF{display:grid;gap:10px;padding-top:14px}#dF input{background:var(--bg)}#dAdd{margin-top:14px}
+#debts,#dues{background:var(--fill);border-radius:24px;padding:20px 24px;margin-top:16px}#debts .track{margin-top:6px}#debts .track i{background:var(--go)}
+.debt{padding:14px 0;border-bottom:1px solid var(--line)}.debt p{display:flex;justify-content:space-between;gap:12px;overflow-wrap:anywhere}.debt b{font-weight:600;flex:none}.debt button:not(.main),.box form button:not(.main),#dAdd,#pAdd{background:var(--bg)}
+#dF,#pF{display:grid;gap:10px;padding-top:14px}.box input,.box select{background:var(--bg)}#dAdd,#pAdd{margin-top:14px}#dues .late{color:light-dark(#b3263a,#ff9aa6)}
+select{font:inherit;font-size:16px;color:var(--ink);width:100%;min-height:48px;border:1px solid transparent;border-radius:14px;padding:8px 12px;margin-top:4px}
+.chk{display:flex;align-items:center;gap:10px;min-height:44px;font-size:16px;color:var(--ink)}.chk input{width:22px;height:22px;min-height:0;margin:0;accent-color:var(--go)}
 footer{border-top:1px solid var(--line);padding-top:20px}footer .act{margin:10px 0}
 @media(max-width:760px){main{grid-template-columns:minmax(0,1fr)}}
 </style></head><body>
@@ -87,7 +89,13 @@ footer{border-top:1px solid var(--line);padding-top:20px}footer .act{margin:10px
 <p id="err" role="alert" hidden></p>
 <div class="act"><button id="save" class="main">Əlavə et</button><button type="button" id="cancel">Bağla</button><button type="button" id="del" hidden>Sil</button></div>
 </form>
-<section id="debts"><div class="lh"><h2>Keçmiş borclar</h2><b id="dSum"></b></div><p class="soft" style="font-size:14px">Borc ödənişi aylıq limitə qarışmır.</p>
+<section id="dues" class="box"><div class="lh"><h2>Bu ay ödəməliyəm</h2><b id="pSum"></b></div><p class="soft" id="pS" style="font-size:14px"></p>
+<div id="pL"></div>
+<form id="pF" novalidate hidden><h2 id="pT"></h2><label>Nəyi ödəməlisən<input id="pN" maxlength="60" autocomplete="off" placeholder="Məsələn, kredit və ya kirayə"></label><label>Məbləğ, ₼<input id="pA" inputmode="decimal" autocomplete="off" placeholder="0"></label><label>Son tarix<input id="pD" type="date"></label>
+<label class="chk"><input id="pR" type="checkbox">Hər ay təkrarlanır</label><label id="pBL">Keçmiş borcdan çıxılsın<select id="pB"></select></label><p id="pE" role="alert" hidden></p>
+<div class="act"><button class="main">Saxla</button><button type="button" id="pX">Bağla</button><button type="button" id="pK" hidden>Sil</button></div></form>
+<button type="button" id="pAdd">Ödəniş əlavə et</button></section>
+<section id="debts" class="box"><div class="lh"><h2>Keçmiş borclar</h2><b id="dSum"></b></div><p class="soft" style="font-size:14px">Borc ödənişi aylıq limitə qarışmır.</p>
 <div id="dL"></div>
 <form id="dF" novalidate hidden><h2 id="dT"></h2><label id="dNL">Kimə və ya nəyə<input id="dN" maxlength="60" autocomplete="off" placeholder="Məsələn, bank krediti"></label><label><span id="dAL"></span><input id="dA" inputmode="decimal" autocomplete="off" placeholder="0"></label><p id="dE" role="alert" hidden></p>
 <div class="act"><button class="main">Saxla</button><button type="button" id="dX">Bağla</button><button type="button" id="dD" hidden>Borcu sil</button></div></form>
@@ -194,7 +202,7 @@ $('limF').onsubmit=async e=>{e.preventDefault();const v=parse($('limI').value);i
 $('form').onsubmit=async e=>{e.preventDefault();if(!db||$('save').disabled)return;
   const a=parse($('amt').value),d=st.touched&&$('date').value||iso(),bad=!a?'Məbləği rəqəmlə yaz, məsələn 12,50.':d>iso()?'Gələcək tarix seçmə.':'';
   $('err').hidden=!bad;$('err').textContent=bad;if(bad)return;
-  const{id,...old}=st.edit||draft||{};if(st.c!=='Borc')delete old.b;const ref=id?col().doc(id):col().doc();
+  const{id,...old}=st.edit||draft||{};if(st.c!=='Borc'){delete old.b;delete old.p;delete old.pm}const ref=id?col().doc(id):col().doc();
   $('save').disabled=true;
   try{await ref.set({...old,t:st.t,a,c:st.c,n:$('txt').value.trim(),d,m:d.slice(0,7),s:old.s||Date.now()});
     const was=st.edit;if(was||draft){st.open=false;res=[];cards()}reset();toast(was?'Yazı dəyişdirildi.':`${money(a)} əlavə olundu.`);if(d.slice(0,7)!==st.m){st.m=d.slice(0,7);watch()}
@@ -274,12 +282,61 @@ $('dF').onsubmit=async e=>{e.preventDefault();if(!dm)return;
     if(pay){await col().doc().set({t:'x',a,c:'Borc',n:d.n,d:t,m:t.slice(0,7),s:Date.now(),b:d.id});toast(a===d.left?'Borc bağlandı.':`${money(a)} ödəniş yazıldı.`)}
     else{await db.collection('b').doc(m.id).set({n,a,s:d?.s||Date.now()});toast('Borc saxlandı.')}
   }catch(x){fail(x)}};
-$('dD').onclick=async()=>{const d=dm&&debts().find(q=>q.id===dm.id);if(!d)return;closeD();try{await db.doc('b/'+d.id).delete();toast('Borc silindi, ödənişləri yazılarda qaldı.',{n:d.n,a:d.a,s:d.s,id:d.id,debt:1})}catch(x){fail(x)}};
+$('dD').onclick=async()=>{const d=dm&&debts().find(q=>q.id===dm.id);if(!d)return;closeD();try{await db.doc('b/'+d.id).delete();toast('Borc silindi, ödənişləri yazılarda qaldı.',()=>db.doc('b/'+d.id).set({n:d.n,a:d.a,s:d.s}))}catch(x){fail(x)}};
+
+// Ödənməli olanlar: 'p/<id>' = {n,a,m:başladığı ay,day,rep,b:bağlı borc}. Ödəniş p və pm (hansı ay üçün) sahəli "Borc" yazısıdır.
+let pm=null,occ=[];
+const nextM=(m,k=1)=>{const[y,n]=m.split('-').map(Number),d=new Date(y,n-1+k,1);return d.getFullYear()+'-'+p2(d.getMonth()+1)};
+const dueOn=(m,day)=>{const[y,n]=m.split('-').map(Number);return m+'-'+p2(Math.min(day,new Date(y,n,0).getDate()))};
+const left=d=>Math.round((new Date(d+'T12:00')-new Date(iso()+'T12:00'))/864e5);
+const short=d=>{const[y,m,n]=d.split('-').map(Number);return n+' '+M[m-1].toLocaleLowerCase('az')+(y===+iso().slice(0,4)?'':' '+y)};
+function dues(){
+  const now=iso().slice(0,7),E1=[...db.all()].filter(([k,v])=>k.startsWith('e/')&&v.c==='Borc').map(k=>k[1]),D=debts(),out=[];
+  for(const[k,v]of db.all()){if(!k.startsWith('p/'))continue;
+    const id=k.slice(2),debt=v.b&&D.find(d=>d.id===v.b),ms=[];
+    if(!v.rep||v.m>now)ms.push(v.m);else for(let m=v.m<nextM(now,-24)?nextM(now,-24):v.m;m<=now;m=nextM(m))ms.push(m);
+    // Bağlı borcda qalan məbləğ aylara köhnədən yeniyə bölünür ki, borcdan artıq tələb görünməsin
+    let rest=debt?debt.left:Infinity;
+    for(const m of ms){
+      const paid=E1.reduce((s,e)=>s+((e.p?e.p===id&&e.pm===m:debt&&e.b===v.b&&e.m===m)?e.a:0),0),need=Math.min(Math.max(0,v.a-paid),rest);rest-=need;
+      if(!need&&(m!==now||!paid))continue;
+      out.push({...v,id,m,d:dueOn(m,v.day),paid,need,debt});
+    }}
+  return out.sort((a,b)=>(a.m>now)-(b.m>now)||!a.need-!b.need||a.d.localeCompare(b.d)||a.s-b.s);
+}
+function drawP(){
+  if(!db)return;const now=iso().slice(0,7);occ=dues();const cur=occ.filter(o=>o.m<=now),sum=cur.reduce((s,o)=>s+o.need,0);
+  $('pSum').textContent=cur.length?sum?money(sum):'Hamısı ödənilib':'';$('pS').textContent=cur.length?'Ödəniş aylıq limitə qarışmır.':'Kredit, kirayə və digər ödənişlərini son tarixi ilə yaz. Aylıq limitə qarışmır.';
+  $('pL').innerHTML=occ.map((o,i)=>{const n=left(o.d),late=o.need&&n<0,when=!o.need?'ödənilib':n<0?-n+' gün gecikib':n===0?'son gün bu gündür':n===1?'sabah son gündür':n+' gün qalıb';
+    return`<div class="debt"><p><span>${E(o.n)}</span><b>${o.need?money(o.need):'✓ '+money(o.paid)}</b></p><p class="${late?'late':'soft'}" style="font-size:14px">${[short(o.d),when,o.rep?'hər ay':''].filter(Boolean).join(', ')}${o.need&&o.paid?`. ${money(o.paid)} ödənilib`:''}</p><div class="act">${o.need&&o.m<=now?`<button type="button" class="main" data-i="${i}" data-f="pay">Ödədim</button>`:''}<button type="button" data-i="${i}" data-f="edit">Düzəlt</button></div></div>`}).join('');
+}
+function openP(o){
+  pm=o||{};$('pF').hidden=false;$('pAdd').hidden=true;$('pE').hidden=true;$('pK').hidden=!o;$('pT').textContent=o?'Ödənişi düzəlt':'Yeni ödəniş';
+  $('pN').value=o?.n||'';$('pA').value=o?plain(o.a):'';$('pD').value=o?.d||'';$('pR').checked=!!o?.rep;
+  const l=debts().filter(d=>d.left||d.id===o?.b);$('pBL').hidden=!l.length;$('pB').innerHTML='<option value="">Yox</option>'+l.map(d=>`<option value="${E(d.id)}">${E(d.n)}</option>`).join('');$('pB').value=o?.debt?o.b:'';$('pN').focus();
+}
+const closeP=()=>{pm=null;$('pF').hidden=true;$('pAdd').hidden=false};
+$('pAdd').onclick=()=>db&&openP();$('pX').onclick=closeP;
+$('pB').onchange=()=>{const d=debts().find(d=>d.id===$('pB').value);if(d&&!$('pN').value.trim())$('pN').value=d.n};
+$('pL').onclick=async e=>{const o=occ[e.target.dataset.i];if(!o)return;if(e.target.dataset.f==='edit')return openP(o);
+  e.target.disabled=true;const t=iso(),ref=col().doc();
+  try{await ref.set({t:'x',a:o.need,c:'Borc',n:o.n,d:t,m:t.slice(0,7),s:Date.now(),p:o.id,pm:o.m,...(o.debt?{b:o.b}:{})});toast(`${money(o.need)} ödənildi.`,()=>ref.delete())}catch(x){e.target.disabled=false;fail(x)}};
+$('pF').onsubmit=async e=>{e.preventDefault();if(!pm)return;
+  const n=$('pN').value.trim(),a=parse($('pA').value),d=$('pD').value,b=$('pB').value,bad=!n?'Nəyi ödəməli olduğunu yaz.':!a?'Məbləği rəqəmlə yaz, məsələn 150.':!d?'Son tarixi seç.':'';
+  $('pE').hidden=!bad;$('pE').textContent=bad;if(bad)return;
+  const o=pm,day=o.d===d?o.day:+d.slice(8);closeP();
+  // Aylıq ödənişdə köhnə ödənilməmiş aylar itməsin, tam ödənilənlər isə yeni məbləğlə yenidən açılmasın
+  const from=o.id&&o.rep&&o.m===d.slice(0,7)?occ.filter(q=>q.id===o.id&&q.need).map(q=>q.m).concat(o.m).sort()[0]:d.slice(0,7);
+  // Ay dəyişibsə, həmin ay üçün edilmiş qismən ödəniş yeni aya keçir
+  try{const w=[['p/'+(o.id||db.doc('p/'+col().doc().id).id),{n,a,m:$('pR').checked?from:d.slice(0,7),day,rep:$('pR').checked,s:o.s||Date.now(),...(b?{b}:{})}]];
+    if(o.id&&o.m!==d.slice(0,7))for(const[k,v]of db.all())if(v.p===o.id&&v.pm===o.m)w.push([k,{...v,pm:d.slice(0,7)}]);
+    await db.put(w);toast('Ödəniş saxlandı.')}catch(x){fail(x)}};
+$('pK').onclick=async()=>{const k='p/'+pm.id,v=db.all().get(k);closeP();if(!v)return;try{await db.doc(k).delete();toast('Siyahıdan silindi, ödədiklərin yazılarda qaldı.',()=>db.doc(k).set(v))}catch(x){fail(x)}};
 
 // Ehtiyat nüsxə: bütün yazılar bir JSON faylında
 const bak=()=>{let t=0;try{t=+localStorage.bak||0}catch{}const n=Math.floor((Date.now()-t)/864e5);$('bakT').textContent='Yazılar yalnız bu cihazda saxlanır. '+(t?`Son nüsxə: ${n?n+' gün əvvəl':'bu gün'}.`:'Hələ nüsxə çıxarmamısan.')};
 $('exp').onclick=async()=>{
-  const f=new File([JSON.stringify({app:'xerc',v:1,settings:db.all().get('settings')||null,debts:[...db.all()].filter(([k])=>k.startsWith('b/')).map(([k,v])=>({...v,id:k.slice(2)})),entries:[...db.all()].filter(([k])=>k.startsWith('e/')).map(([k,v])=>({...v,id:k.slice(2)}))})],`xercler-${iso()}.json`,{type:'application/json'});
+  const f=new File([JSON.stringify({app:'xerc',v:1,settings:db.all().get('settings')||null,dues:[...db.all()].filter(([k])=>k.startsWith('p/')).map(([k,v])=>({...v,id:k.slice(2)})),debts:[...db.all()].filter(([k])=>k.startsWith('b/')).map(([k,v])=>({...v,id:k.slice(2)})),entries:[...db.all()].filter(([k])=>k.startsWith('e/')).map(([k,v])=>({...v,id:k.slice(2)}))})],`xercler-${iso()}.json`,{type:'application/json'});
   try{
     if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[f]}))await navigator.share({files:[f]});
     else{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
@@ -292,14 +349,15 @@ $('impF').onchange=async()=>{
   let j;try{j=JSON.parse(await f.text())}catch{}
   if(j?.app!=='xerc'||!Array.isArray(j.entries))return toast('Bu fayl appın nüsxəsi deyil.');
   const ok=j.entries.filter(e=>e&&/^[\w-]{1,64}$/.test(e.id)&&(e.t==='x'||e.t==='g')&&Number.isSafeInteger(e.a)&&e.a>0&&/^\d{4}-\d\d-\d\d$/.test(e.d)&&typeof e.c==='string');
-  const w=ok.map(({id,...e})=>['e/'+id,{t:e.t,a:e.a,c:e.c.slice(0,60),n:String(e.n||'').slice(0,120),d:e.d,m:e.d.slice(0,7),s:+e.s||0,...(e.r?{r:1}:{}),...(typeof e.b==='string'?{b:e.b.slice(0,64)}:{})}]);
+  const w=ok.map(({id,...e})=>['e/'+id,{t:e.t,a:e.a,c:e.c.slice(0,60),n:String(e.n||'').slice(0,120),d:e.d,m:e.d.slice(0,7),s:+e.s||0,...(e.r?{r:1}:{}),...(typeof e.b==='string'?{b:e.b.slice(0,64)}:{}),...(typeof e.p==='string'&&/^\d{4}-\d\d$/.test(e.pm)?{p:e.p.slice(0,64),pm:e.pm}:{})}]);
+  for(const p of Array.isArray(j.dues)?j.dues:[])if(p&&/^[\w-]{1,64}$/.test(p.id)&&Number.isSafeInteger(p.a)&&p.a>0&&typeof p.n==='string'&&/^20\d\d-(0[1-9]|1[0-2])$/.test(p.m)&&p.day>=1&&p.day<=31)w.push(['p/'+p.id,{n:p.n.slice(0,60),a:p.a,m:p.m,day:Math.floor(p.day),rep:!!p.rep,s:+p.s||0,...(typeof p.b==='string'&&p.b?{b:p.b.slice(0,64)}:{})}]);
   for(const b of Array.isArray(j.debts)?j.debts:[])if(b&&/^[\w-]{1,64}$/.test(b.id)&&Number.isSafeInteger(b.a)&&b.a>0&&typeof b.n==='string')w.push(['b/'+b.id,{n:b.n.slice(0,60),a:b.a,s:+b.s||0}]);
   if(!db.all().has('settings')&&Number.isSafeInteger(j.settings?.limit)&&j.settings.limit>0)w.push(['settings',{limit:j.settings.limit}]);
   try{await db.put(w);toast(`${ok.length} yazı yükləndi.`)}catch(e){fail(e)}
 };
-$('undo').onclick=async()=>{const{id,debt,...k}=undoDoc;$('toast').hidden=true;try{await(debt?db.collection('b'):col()).doc(id).set(k)}catch(x){fail(x)}};
+$('undo').onclick=async()=>{const u=undoDoc;$('toast').hidden=true;try{if(typeof u==='function')await u();else{const{id,...k}=u;await col().doc(id).set(k)}}catch(x){fail(x)}};
 // Gecə yarısı keçəndə bu günün tarixi yenilənsin
-let seen=iso();const tick=()=>{if(iso()===seen)return;const was=seen.slice(0,7);seen=iso();form();if(st.m===was&&was!==seen.slice(0,7)){st.m=seen.slice(0,7);watch()}else draw()};
+let seen=iso();const tick=()=>{if(iso()===seen)return;const was=seen.slice(0,7);seen=iso();form();if(st.m===was&&was!==seen.slice(0,7)){st.m=seen.slice(0,7);watch()}else draw();drawP()};
 setInterval(tick,60000);document.addEventListener('visibilitychange',tick);
 
 // Yaddaş: IndexedDB. Hər əməliyyat üçün yeni əlaqə açılır, çünki iPhone arxa planda köhnəsini bağlayır.
@@ -320,13 +378,13 @@ async function start(){
   form();draw();bak();
   try{db=await openDb()}catch(e){console.error(e);return note('Yaddaş açılmadı. Gizli (private) rejimdə app işləmir.')}
   navigator.storage?.persist?.().catch(()=>{});
-  form();db.doc('settings').onSnapshot(s=>{limit=s.data()?.limit||0;limKnown=true;draw()});db.on(drawD);watch();
+  form();db.doc('settings').onSnapshot(s=>{limit=s.data()?.limit||0;limKnown=true;draw()});db.on(drawD);db.on(drawP);watch();
   const app=matchMedia('(display-mode:standalone)').matches||navigator.standalone;
   // Safari ilə ikonun yaddaşı ayrıdır, ona görə əvvəl ikon qoyulmalıdır
   if(!app&&/iPhone|iPad|Android/.test(navigator.userAgent))$('hint').hidden=false;
   if(!('serviceWorker'in navigator))return $('ready').textContent='Bu brauzerdə internetsiz rejim yoxdur.';
   // Yeni variant hazır olanda, heç nə yazılmırsa, səhifə özü yenilənir
-  if(navigator.serviceWorker.controller)navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!st.open&&!busy&&!dm&&$('limF').hidden)location.reload()},{once:true});
+  if(navigator.serviceWorker.controller)navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!st.open&&!busy&&!dm&&!pm&&$('limF').hidden)location.reload()},{once:true});
   navigator.serviceWorker.register('sw.js').catch(e=>{console.error(e);$('ready').textContent='İnternetsiz rejim hazırlanmadı. İnternetlə yenidən aç.'});
   navigator.serviceWorker.ready.then(()=>$('ready').textContent='İnternetsiz işləməyə hazırdır.');
 }
