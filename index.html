@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="az"><head><meta charset="utf-8">
+<title>Gəlir və xərc</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self';script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval';style-src 'self' 'unsafe-inline';img-src 'self' blob: data:;connect-src 'self' data:;worker-src 'self' blob:">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Xərclərim">
+<meta name="theme-color" media="(prefers-color-scheme:light)" content="#ffffff"><meta name="theme-color" media="(prefers-color-scheme:dark)" content="#0c1310">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1310);--ink:light-dark(#14211b,#e9f3ee);--soft:light-dark(#64736b,#93a69c);--line:light-dark(#e8eeeb,#213029);--fill:light-dark(#f4f7f5,#17221d);--mint:light-dark(#dcf5e8,#143527);--rose:light-dark(#ffe1e6,#45222a);--go:light-dark(#12875b,#4fd39b);--on:light-dark(#fff,#06150e);--hi:light-dark(#f08a96,#e88591)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
+h1,h2,p{margin:0}h1,h2{font-size:17px;font-weight:600}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border:0;background:var(--fill);border-radius:14px;padding:8px 16px}
+button:disabled{opacity:.45;cursor:default}
+input{width:100%;min-height:48px;border:1px solid transparent;border-radius:14px;background:var(--fill);padding:8px 14px}
+:focus-visible{outline:2px solid var(--go);outline-offset:2px}
+label{display:block;font-size:14px;color:var(--soft)}label input{margin-top:4px;font-size:16px;color:var(--ink)}
+.soft{color:var(--soft)}.main{background:var(--go);color:var(--on);font-weight:600}
+.in{max-width:1040px;margin:auto;padding-inline:max(16px,4vw)}
+header{display:flex;justify-content:space-between;align-items:center;padding-block:14px}
+nav{display:flex;align-items:center}nav b{font-weight:500;min-width:6.6em;text-align:center}nav button{width:44px;padding:0;font-size:20px;background:none}
+#note{padding-bottom:12px;color:var(--soft)}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px clamp(28px,6vw,72px);align-items:start;padding-bottom:110px}
+.col{display:grid;gap:28px}.a{gap:12px}
+#hero{background:var(--mint);border-radius:24px;padding:28px 24px;display:grid;gap:8px;justify-items:start}
+#hero.over{background:var(--rose)}
+#big{font-size:clamp(44px,7vw,64px);font-weight:600;line-height:1.1;letter-spacing:-.035em;overflow-wrap:anywhere}
+#lim{width:100%;margin-top:10px}.track{height:6px;background:light-dark(#0001,#fff2);border-radius:3px;overflow:hidden}.track i{display:block;height:100%;background:var(--ink);border-radius:3px}
+#lim div+div{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;font-size:14px;gap:0 12px}
+#limB{background:none;padding:0;text-decoration:underline;text-underline-offset:3px}
+#limF{display:flex;gap:8px;align-items:end;width:100%}#limF label{flex:1;color:inherit}#limF input{background:var(--bg)}#limF button{min-height:48px}
+#snap{width:100%;min-height:60px;font-size:17px;border-radius:18px;display:flex;align-items:center;justify-content:center;gap:10px}
+#snap svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round}
+#snap.drop{outline:2px dashed var(--ink);outline-offset:3px}
+#hand{width:100%;border-radius:18px;min-height:52px}
+.card{background:var(--fill);border-radius:18px;padding:14px 16px;display:grid;gap:4px}.card b{font-weight:600;font-size:20px}.card p{overflow-wrap:anywhere}
+.act{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}.card button{background:var(--bg)}
+#form{display:grid;gap:14px;padding-top:12px}
+.seg,.chips{display:flex;flex-wrap:wrap;gap:8px}.seg button{flex:1}.chips button{border-radius:22px;padding-inline:14px}
+[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#amt{font-size:28px;font-weight:600;min-height:60px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) 168px;gap:10px}#save{flex:1;min-height:52px}
+#its{font-size:14px;color:var(--soft)}#its p{display:flex;justify-content:space-between;gap:12px;padding:3px 0}
+.sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;font-size:14px;color:var(--soft)}
+.sum b{display:block;font-size:clamp(17px,2.1vw,22px);font-weight:600;color:var(--ink);letter-spacing:-.02em}
+#days{position:relative;display:flex;align-items:flex-end;gap:3px;height:110px;margin-top:22px;border-bottom:1px solid var(--line)}
+#days i{flex:1;background:var(--go);border-radius:3px 3px 0 0}#days i.hi{background:var(--hi)}
+#days s{position:absolute;inset-inline:0;border-top:1px dashed var(--soft);text-decoration:none}#days s span{position:absolute;right:0;bottom:2px;font-size:13px;color:var(--soft);background:var(--bg);padding-left:6px}
+.ax{display:flex;justify-content:space-between;font-size:13px;color:var(--soft);margin-top:4px}
+.cat{margin-top:12px}.cat p{display:flex;justify-content:space-between;gap:10px}.cat b{font-weight:500}
+.cat div{height:6px;margin-top:5px;background:var(--fill);border-radius:3px}.cat i{display:block;height:100%;background:var(--go);border-radius:3px}
+.lh{display:flex;gap:16px;justify-content:space-between;align-items:center}.lh input{flex:0 1 200px;min-height:44px}
+.day{display:flex;justify-content:space-between;gap:12px;font-size:14px;color:var(--soft);padding:18px 0 2px}
+.row{display:flex;width:100%;justify-content:space-between;align-items:center;gap:12px;background:none;border-bottom:1px solid var(--line);border-radius:0;padding:10px 0;text-align:start}
+.row span{overflow-wrap:anywhere}.row small{display:block;font-size:14px;color:var(--soft)}.row b{flex:none;font-weight:500}.plus{color:var(--go)}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);background:var(--ink);color:var(--bg);border-radius:16px;padding:6px 18px;display:flex;gap:14px;align-items:center;min-height:52px}
+#toast button{background:none;text-decoration:underline;padding:0}
+.shot{max-height:300px;overflow:auto;border-radius:12px;margin:6px 0}.shot img{display:block;width:100%}
+footer{border-top:1px solid var(--line);padding-top:20px}footer .act{margin:10px 0}
+@media(max-width:760px){main{grid-template-columns:minmax(0,1fr)}}
+</style></head><body>
+<header class="in"><h1>Gəlir və xərc</h1><nav aria-label="Ay seçimi"><button id="prev" aria-label="Əvvəlki ay">‹</button><b id="mon"></b><button id="next" aria-label="Növbəti ay">›</button></nav></header>
+<div id="note" role="status"><div class="in" id="noteT">Yüklənir…</div></div>
+<div class="in" id="hint" hidden style="padding-bottom:12px"><p class="card">Xərc yazmazdan əvvəl appı ekrana qoy: Paylaş (və ya ⋮) menyusundan "Ana ekrana əlavə et" seç, sonra ikondan aç.</p></div>
+<main class="in">
+<div class="col a">
+<section id="hero"><p id="hl"></p><p id="big"></p><p id="sub"></p>
+<div id="lim"><div class="track"><i id="bar"></i></div><div><span id="limT"></span><button id="limB" type="button">Limiti dəyiş</button></div></div>
+<form id="limF" hidden><label>Aylıq limit, ₼<input id="limI" inputmode="decimal" autocomplete="off" placeholder="1000"></label><button class="main">Saxla</button></form></section>
+<button id="snap" class="main" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></svg><span id="snapT">Çekin şəklini at</span></button>
+<input id="file" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+<div id="res" class="col a" role="status"></div>
+<button id="hand" type="button">Əllə yaz</button>
+<form id="form" novalidate hidden>
+<h2 id="fT"></h2>
+<div class="seg" id="seg"><button type="button" data-t="x">Xərc</button><button type="button" data-t="g">Gəlir</button></div>
+<label>Məbləğ, ₼<input id="amt" inputmode="decimal" autocomplete="off" placeholder="0"></label>
+<div class="chips" id="chips" role="group" aria-label="Kateqoriya"></div>
+<div class="two"><label>Qeyd<input id="txt" maxlength="120" autocomplete="off" placeholder="İstəyə bağlı"></label><label>Tarix<input id="date" type="date"></label></div>
+<div id="its"></div>
+<p id="err" role="alert" hidden></p>
+<div class="act"><button id="save" class="main">Əlavə et</button><button type="button" id="cancel">Bağla</button><button type="button" id="del" hidden>Sil</button></div>
+</form>
+</div>
+<div class="col">
+<section class="sum"><div>Gəlir<b id="sG"></b></div><div>Xərc<b id="sX"></b></div><div>Qalıq<b id="sQ"></b></div></section>
+<section><h2>Günlük xərclər</h2><div id="days"></div><div class="ax"><span>1</span><span>15</span><span id="last"></span></div></section>
+<section><h2>Pul hara gedir</h2><div id="cats"></div></section>
+<section><div class="lh"><h2>Yazılar</h2><input id="q" type="search" aria-label="Yazılarda axtar" placeholder="Axtar"></div><div id="rows"></div></section>
+<footer><h2>Ehtiyat nüsxə</h2><p class="soft" id="bakT"></p><div class="act"><button id="exp" type="button">Nüsxə çıxar</button><button id="imp" type="button">Nüsxədən yüklə</button></div><input id="impF" type="file" accept=".json,application/json" hidden><p class="soft" id="ready">İnternetsiz rejim hazırlanır…</p></footer>
+</div>
+</main>
+<div id="toast" role="status" hidden><span id="tT"></span><button id="undo">Geri qaytar</button></div>
+<script src="parse.js"></script>
+<script>{
+const $=i=>document.getElementById(i),E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const M='Yanvar Fevral Mart Aprel May İyun İyul Avqust Sentyabr Oktyabr Noyabr Dekabr'.split(' ');
+const W=['bazar','bazar ertəsi','çərşənbə axşamı','çərşənbə','cümə axşamı','cümə','şənbə'];
+const C={x:['Yemək','Kafe və restoran','Nəqliyyat','Ev','Kommunal','Geyim','Sağlamlıq','Əyləncə','Borc','Digər'],g:['Maaş','Biznes','Trade','YouTube','Digər']};
+const p2=n=>String(n).padStart(2,'0');
+const iso=(o=0)=>{const d=new Date();d.setDate(d.getDate()+o);return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())};
+// Bütün məbləğlər qəpiklə (tam ədəd) saxlanılır
+const money=q=>{const a=Math.abs(Math.round(q)),w=String(Math.floor(a/100)).replace(/\B(?=(\d{3})+$)/g,'\u00a0');return(q<0?'−':'')+w+(a%100?','+p2(a%100):'')+'\u00a0₼'};
+const parse=s=>{s=s.replace(/[\s₼]/g,'').replace(',','.');return/^\d{1,9}(\.\d{1,2})?$/.test(s)?Math.round(+s*100):0};
+const plain=q=>String(q/100).replace('.',',');
+let db,stop,tm,undoDoc,toastT,items=[],limit=0,limKnown=false,loaded=false,limOpen=false;
+let st={t:'x',c:'Yemək',m:iso().slice(0,7),edit:null,touched:false,open:false};
+let busy=false,worker,draft,res=[];
+const col=()=>db.collection('e');
+const note=s=>{$('note').hidden=!s;$('noteT').textContent=s||''};
+
+function form(){
+  for(const b of $('seg').children)b.setAttribute('aria-pressed',b.dataset.t===st.t);
+  const l=C[st.t].includes(st.c)?C[st.t]:[...C[st.t],st.c];
+  $('chips').innerHTML=l.map(c=>`<button type="button" aria-pressed="${c===st.c}">${E(c)}</button>`).join('');
+  $('fT').textContent=st.edit?'Yazını düzəlt':'Yeni yazı';
+  $('save').textContent=st.edit?'Yadda saxla':'Əlavə et';
+  $('del').hidden=!st.edit;$('form').hidden=!st.open;$('hand').hidden=st.open;
+  $('its').innerHTML=st.edit?.i?.length?'Çekdə olanlar'+st.edit.i.map(k=>`<p><span>${E(k.n)}</span><span>${k.p?money(k.p):''}</span></p>`).join(''):'';
+  $('date').max=iso();if(!st.touched)$('date').value=iso();
+  $('save').disabled=!db;$('hand').disabled=!db;
+}
+function reset(){st.edit=null;draft=null;st.touched=false;$('amt').value=$('txt').value='';$('err').hidden=true;form()}
+function edit(k){if(k.id){draft=null;res=[];cards()}Object.assign(st,{t:k.t,c:k.c,edit:k.id?k:null,touched:true,open:true});$('amt').value=k.a?plain(k.a):'';$('txt').value=k.n||'';$('date').value=k.d;$('err').hidden=true;form();$('form').scrollIntoView({block:'nearest'});$('amt').focus({preventScroll:true})}
+
+function draw(){
+  const today=iso(),now=today.slice(0,7),cur=st.m===now,[y,mo]=st.m.split('-').map(Number),dim=new Date(y,mo,0).getDate();
+  $('mon').textContent=M[mo-1]+' '+y;$('next').disabled=st.m>=now;
+  const X=items.filter(e=>e.t==='x'),sum=a=>a.reduce((s,e)=>s+e.a,0),sx=sum(X),sg=sum(items.filter(e=>e.t==='g'));
+  $('sG').textContent=money(sg);$('sX').textContent=money(sx);$('sQ').textContent=money(sg-sx);
+  // Günlük hədd: limitdən qalan pul qalan günlərə bölünür
+  const ready=loaded&&limKnown,spT=sum(X.filter(e=>e.d===today)),d=+today.slice(8),share=Math.floor((limit-(sx-spT))/(dim-d+1)),left=share-spT;
+  let over=false,hl,big,sub='';
+  if(!ready){hl='Bu gün xərcləyə bilərsən';big='…'}
+  else if(!limit){hl='Ayda ən çox nə qədər xərcləmək istəyirsən?';big='Limit qoy';sub='Limiti yaz, sayt hər gün nə qədər xərcləyə biləcəyini hesablasın.'}
+  else if(!cur){over=sx>limit;hl=over?'Bu ay limiti aşmısan':'Bu ay limitdən qənaət';big=money(Math.abs(limit-sx))}
+  else if(share<=0){over=true;hl='Aylıq limit bitib';big=money(0);sub=sx>limit?`Limitdən ${money(sx-limit)} çox xərcləmisən.`:'Ayın sonuna qədər yeni xərcdən çəkin.'}
+  else if(left<0){over=true;hl='Bu günün həddini aşmısan';big=money(-left);sub=`Bu günə ${money(share)} düşürdü, ${money(spT)} xərcləmisən.`}
+  else{hl='Bu gün xərcləyə bilərsən';big=money(left);sub=`Bu günə ${money(share)} düşür, ${money(spT)} xərcləmisən.`}
+  $('hero').className=over?'over':'';$('hl').textContent=hl;$('big').textContent=big;$('sub').textContent=sub;$('sub').hidden=!sub;
+  $('lim').hidden=!ready||!limit;$('bar').style.width=(limit?Math.min(100,sx/limit*100):0)+'%';
+  $('limT').textContent=`${money(sx)} / ${money(limit)}`;
+  const open=ready&&(!limit||limOpen);$('limF').hidden=!open;$('limB').hidden=open;
+
+  const by=Array(dim).fill(0);X.forEach(e=>by[+e.d.slice(8)-1]+=e.a);
+  const avg=limit/dim,top=Math.max(...by,avg*1.3,1);
+  $('days').innerHTML=by.map((v,i)=>`<i class="${limit&&v>avg?'hi':''}" style="height:${v?Math.max(2,v/top*100):0}%" title="${i+1} ${M[mo-1].toLocaleLowerCase('az')}: ${money(v)}"></i>`).join('')+(limit?`<s style="bottom:${avg/top*100}%"><span>gündə orta ${money(Math.floor(avg))}</span></s>`:'');
+  $('last').textContent=dim;
+  const g={};X.forEach(e=>g[e.c]=(g[e.c]||0)+e.a);const r=Object.entries(g).sort((a,b)=>b[1]-a[1]);
+  $('cats').innerHTML=r.map(([c,v])=>`<div class="cat"><p><span>${E(c)}</span><b>${money(v)} <span class="soft">${Math.round(v/sx*100)}%</span></b></p><div><i style="width:${v/r[0][1]*100}%"></i></div></div>`).join('')||'<p class="soft" style="margin-top:12px">Xərc yazdıqca kateqoriyalar burada görünəcək.</p>';
+  rows();
+}
+function rows(){
+  const q=$('q').value.trim().toLocaleLowerCase('az'),L=items.filter(e=>!q||(e.c+' '+e.n).toLocaleLowerCase('az').includes(q)||(e.i||[]).some(k=>String(k.n).toLocaleLowerCase('az').includes(q))).sort((a,b)=>b.d.localeCompare(a.d)||b.s-a.s);
+  let h='',day='';
+  for(const e of L){
+    if(e.d!==day){day=e.d;const t=L.filter(k=>k.d===day&&k.t==='x').reduce((s,k)=>s+k.a,0),[y,m,d]=day.split('-').map(Number);
+      h+=`<div class="day"><span>${day===iso()?'Bu gün':day===iso(-1)?'Dünən':d+' '+M[m-1].toLocaleLowerCase('az')+', '+W[new Date(y,m-1,d).getDay()]}</span><span>${t?'Xərc '+money(t):''}</span></div>`}
+    h+=`<button class="row" data-id="${E(e.id)}" aria-label="Düzəlt: ${E(e.c)}"><span>${E(e.n||e.c)}${e.n?`<small>${E(e.c)}${e.r?', çek':''}</small>`:''}</span><b class="${e.t==='g'?'plus':''}">${e.t==='g'?'+':'−'}${money(e.a)}</b></button>`;
+  }
+  $('rows').innerHTML=h||`<p class="soft" style="padding-top:16px">${!loaded?'Yüklənir…':q?'Heç nə tapılmadı.':'Bu ay hələ yazı yoxdur. Çekin şəklini at və ya əllə yaz.'}</p>`;
+}
+const OFF='Telefonun yaddaşı cavab vermir. Appı bağlayıb yenidən aç.';
+const fail=e=>toast(e?.name==='QuotaExceededError'?'Telefonda yer qalmayıb, yazı saxlanmadı.':'Saxlanmadı. Bir az sonra yenidən yoxla.');
+function toast(s,doc){undoDoc=doc;$('tT').textContent=s;$('undo').hidden=!doc;$('toast').hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>$('toast').hidden=true,doc?8000:4000)}
+function watch(){
+  stop?.();clearTimeout(tm);items=[];loaded=false;draw();if(!db)return;
+  tm=setTimeout(()=>note(OFF),10000);
+  stop=col().where('m','==',st.m).onSnapshot(s=>{
+    items=s.docs.map(k=>({...k.data(),id:k.id})).filter(e=>Number.isFinite(e.a)&&typeof e.d==='string');
+    if(!s.metadata.fromCache){clearTimeout(tm);note('');loaded=true}else if(items.length)loaded=true;
+    draw()},()=>{clearTimeout(tm);note(OFF)});
+}
+function month(k){const[y,m]=st.m.split('-').map(Number),d=new Date(y,m-1+k,1);st.m=d.getFullYear()+'-'+p2(d.getMonth()+1);limOpen=false;watch()}
+
+$('prev').onclick=()=>month(-1);$('next').onclick=()=>month(1);$('q').oninput=rows;
+$('seg').onclick=e=>{const t=e.target.dataset.t;if(t&&t!==st.t){st.t=t;st.c=C[t][0];form()}};
+$('chips').onclick=e=>{const b=e.target.closest('button');if(!b)return;st.c=b.textContent;for(const k of $('chips').children)k.setAttribute('aria-pressed',k===b)};
+$('date').oninput=()=>st.touched=true;$('cancel').onclick=()=>{st.open=false;res=[];cards();reset()};$('hand').onclick=()=>{st.open=true;form();$('amt').focus()};
+$('limB').onclick=()=>{limOpen=true;$('limI').value=limit?plain(limit):'';draw();$('limI').focus()};
+$('limF').onsubmit=async e=>{e.preventDefault();const v=parse($('limI').value);if(!v)return toast('Limiti rəqəmlə yaz, məsələn 1000.');
+  try{await db.doc('settings').set({limit:v});limOpen=false;draw();toast('Limit saxlandı.')}catch(x){fail(x)}};
+$('form').onsubmit=async e=>{e.preventDefault();if(!db||$('save').disabled)return;
+  const a=parse($('amt').value),d=st.touched&&$('date').value||iso(),bad=!a?'Məbləği rəqəmlə yaz, məsələn 12,50.':d>iso()?'Gələcək tarix seçmə.':'';
+  $('err').hidden=!bad;$('err').textContent=bad;if(bad)return;
+  const{id,...old}=st.edit||draft||{},ref=id?col().doc(id):col().doc();
+  $('save').disabled=true;
+  try{await ref.set({...old,t:st.t,a,c:st.c,n:$('txt').value.trim(),d,m:d.slice(0,7),s:old.s||Date.now()});
+    const was=st.edit;if(was||draft){st.open=false;res=[];cards()}reset();toast(was?'Yazı dəyişdirildi.':`${money(a)} əlavə olundu.`);if(d.slice(0,7)!==st.m){st.m=d.slice(0,7);watch()}
+  }catch(x){fail(x)}$('save').disabled=false};
+$('rows').onclick=e=>{const b=e.target.closest('.row'),k=b&&items.find(i=>i.id===b.dataset.id);if(!k)return;
+  edit(k)};
+const drop=async k=>{try{await col().doc(k.id).delete();if(st.edit?.id===k.id){st.open=false;reset()}res=res.filter(r=>r.k?.id!==k.id);cards();toast('Yazı silindi.',k)}catch(x){fail(x)}};
+$('del').onclick=()=>drop(st.edit);
+
+// Çek oxuma: hər şey telefonun özündə gedir, şəkil heç yerə göndərilmir və saxlanmır.
+let url;
+function cards(){
+  if(url&&!res.length){URL.revokeObjectURL(url);url=''}
+  $('res').innerHTML=res.map(r=>`<div class="card">${r.img?`<div class="shot"><img src="${r.img}" alt="Çekin şəkli"></div>`:''}<p>${E(r.s)}</p></div>`).join('');
+}
+async function prep(src){
+  const im=new Image();im.src=src;await im.decode();
+  const w0=im.naturalWidth,h0=im.naturalHeight,k=Math.min(Math.max(1,1100/w0),Math.sqrt(4e6/(w0*h0))),w=Math.round(w0*k),h=Math.round(h0*k);
+  const mk=(a,b)=>{const c=document.createElement('canvas');c.width=a;c.height=b;return[c,c.getContext('2d',{willReadFrequently:true})]};
+  const[c,x]=mk(w,h);x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(im,0,0,w,h);
+  // Kölgəni təmizlə: hər nöqtəni ətrafındakı kağızın parlaqlığına böl
+  const B=24,bw=Math.ceil(w/B),bh=Math.ceil(h/B),d=x.getImageData(0,0,w,h),p=d.data,g=new Uint8Array(w*h),top=new Uint8ClampedArray(bw*bh*4).fill(255);
+  for(let i=0;i<g.length;i++)g[i]=.3*p[i*4]+.59*p[i*4+1]+.11*p[i*4+2];
+  const mx=new Uint8Array(bw*bh);for(let y=0;y<h;y++)for(let q=0;q<w;q++){const b=(y/B|0)*bw+(q/B|0);if(g[y*w+q]>mx[b])mx[b]=g[y*w+q]}
+  for(let i=0;i<mx.length;i++)top[i*4]=top[i*4+1]=top[i*4+2]=mx[i];
+  const[s,sx]=mk(bw,bh);sx.putImageData(new ImageData(top,bw,bh),0,0);const[l,lx]=mk(w,h);lx.drawImage(s,0,0,w,h);const t=lx.getImageData(0,0,w,h).data;
+  for(let i=0;i<g.length;i++){const v=Math.min(255,Math.max(0,(g[i]/Math.max(60,t[i*4])-.35)*420));p[i*4]=p[i*4+1]=p[i*4+2]=v}
+  x.putImageData(d,0,0);return c;
+}
+const need=()=>window.Tesseract?0:new Promise((ok,no)=>{const s=document.createElement('script');s.src='ocr/tesseract.min.js';s.onload=ok;s.onerror=no;document.head.append(s)});
+async function scan(files){
+  const f=[...files].find(f=>f.type.startsWith('image/'));if(busy||!db||!f)return;
+  busy=true;let stopped=false;$('snap').disabled=true;$('snapT').textContent='Çek oxunur…';
+  st.open=false;reset();res=[];cards();url=URL.createObjectURL(f);res=[{img:url,s:'Oxunur…'}];cards();
+  let p={total:0,date:'',store:'',cat:'Digər'};
+  try{
+    const c=await prep(url);await need();
+    worker=await Tesseract.createWorker('aze',1,{workerPath:new URL('ocr/worker.min.js',location.href).href,corePath:new URL('ocr/tesseract-core-simd-lstm.wasm.js',location.href).href,langPath:new URL('ocr',location.href).href,workerBlobURL:false,cacheMethod:'none',errorHandler(){},
+      logger:m=>{if(m.status==='recognizing text')$('snapT').textContent=`Çek oxunur, ${Math.round(m.progress*100)}%`}});
+    await worker.setParameters({tessedit_pageseg_mode:'6'});
+    p=parseReceipt((await worker.recognize(c)).data.text,iso());
+  }catch(e){console.error(e);stopped=true}
+  worker?.terminate();worker=null;busy=false;$('snap').disabled=false;$('snapT').textContent='Çekin şəklini at';
+  const d=p.date||iso(),k={t:'x',a:p.total,c:p.cat,n:p.store,d,m:d.slice(0,7),s:Date.now(),r:1};
+  const same=k.a&&(await col().where('m','==',k.m).get()).docs.some(x=>{const e=x.data();return e.r&&e.a===k.a&&e.d===k.d});
+  res=[{img:url,s:[same?'Diqqət: bu məbləğ və tarixlə çek artıq yazılıb.':'',stopped?'Çek oxunmadı. Məbləği şəkildən baxıb yaz.':!k.a?'Məbləğ oxunmadı. Şəkildən baxıb yaz.':p.guess?'"Yekun" sözü tapılmadı, ən böyük məbləğ götürüldü. Mütləq yoxla.':'Çek oxundu. Məbləği tutuşdur və saxla.',p.date?'':'Tarix oxunmadı, bu gün qoyuldu.'].filter(Boolean).join(' ')}];
+  cards();draft=k;edit(k);$('res').scrollIntoView({block:'start'});
+}
+$('snap').onclick=()=>$('file').click();
+$('file').onchange=()=>{const l=[...$('file').files];$('file').value='';scan(l)};
+addEventListener('paste',e=>{if(e.clipboardData?.files.length)scan(e.clipboardData.files)});
+addEventListener('dragover',e=>{e.preventDefault();$('snap').classList.add('drop')});
+addEventListener('dragleave',e=>{if(!e.relatedTarget)$('snap').classList.remove('drop')});
+addEventListener('drop',e=>{e.preventDefault();$('snap').classList.remove('drop');scan(e.dataTransfer.files)});
+
+// Ehtiyat nüsxə: bütün yazılar bir JSON faylında
+const bak=()=>{let t=0;try{t=+localStorage.bak||0}catch{}const n=Math.floor((Date.now()-t)/864e5);$('bakT').textContent='Yazılar yalnız bu cihazda saxlanır. '+(t?`Son nüsxə: ${n?n+' gün əvvəl':'bu gün'}.`:'Hələ nüsxə çıxarmamısan.')};
+$('exp').onclick=async()=>{
+  const f=new File([JSON.stringify({app:'xerc',v:1,settings:db.all().get('settings')||null,entries:[...db.all()].filter(([k])=>k.startsWith('e/')).map(([k,v])=>({...v,id:k.slice(2)}))})],`xercler-${iso()}.json`,{type:'application/json'});
+  try{
+    if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[f]}))await navigator.share({files:[f]});
+    else{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
+    try{localStorage.bak=Date.now()}catch{}bak();
+  }catch(e){if(e.name!=='AbortError')toast('Nüsxə çıxarılmadı. Yenidən yoxla.')}
+};
+$('imp').onclick=()=>$('impF').click();
+$('impF').onchange=async()=>{
+  const f=$('impF').files[0];$('impF').value='';if(!f)return;
+  let j;try{j=JSON.parse(await f.text())}catch{}
+  if(j?.app!=='xerc'||!Array.isArray(j.entries))return toast('Bu fayl appın nüsxəsi deyil.');
+  const ok=j.entries.filter(e=>e&&/^[\w-]{1,64}$/.test(e.id)&&(e.t==='x'||e.t==='g')&&Number.isSafeInteger(e.a)&&e.a>0&&/^\d{4}-\d\d-\d\d$/.test(e.d)&&typeof e.c==='string');
+  const w=ok.map(({id,...e})=>['e/'+id,{t:e.t,a:e.a,c:e.c.slice(0,60),n:String(e.n||'').slice(0,120),d:e.d,m:e.d.slice(0,7),s:+e.s||0,...(e.r?{r:1}:{})}]);
+  if(!db.all().has('settings')&&Number.isSafeInteger(j.settings?.limit)&&j.settings.limit>0)w.push(['settings',{limit:j.settings.limit}]);
+  try{await db.put(w);toast(`${ok.length} yazı yükləndi.`)}catch(e){fail(e)}
+};
+$('undo').onclick=async()=>{const{id,...k}=undoDoc;$('toast').hidden=true;try{await col().doc(id).set(k)}catch(x){fail(x)}};
+// Gecə yarısı keçəndə bu günün tarixi yenilənsin
+let seen=iso();const tick=()=>{if(iso()===seen)return;const was=seen.slice(0,7);seen=iso();form();if(st.m===was&&was!==seen.slice(0,7)){st.m=seen.slice(0,7);watch()}else draw()};
+setInterval(tick,60000);document.addEventListener('visibilitychange',tick);
+
+// Yaddaş: IndexedDB. Hər əməliyyat üçün yeni əlaqə açılır, çünki iPhone arxa planda köhnəsini bağlayır.
+const idb=()=>new Promise((ok,no)=>{const q=indexedDB.open('xerc',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)});
+async function openDb(){
+  const map=new Map(),L=new Set(),bc=window.BroadcastChannel?new BroadcastChannel('xerc'):null,snap=k=>({id:k.split('/').pop(),exists:map.has(k),data:()=>map.get(k),metadata:{fromCache:false}});
+  const load=async()=>{const c=await idb();await new Promise((ok,no)=>{const o=c.transaction('kv').objectStore('kv'),a=o.getAllKeys(),b=o.getAll();b.onsuccess=()=>{map.clear();a.result.forEach((k,i)=>map.set(k,b.result[i]));ok()};b.onerror=()=>no(b.error)});c.close()};
+  const fire=()=>L.forEach(f=>f());
+  const put=async w=>{const c=await idb();await new Promise((ok,no)=>{const t=c.transaction('kv','readwrite'),o=t.objectStore('kv');for(const[k,v]of w)v===null?o.delete(k):o.put(v,k);t.oncomplete=ok;t.onerror=t.onabort=()=>no(t.error)});c.close();
+    for(const[k,v]of w)v===null?map.delete(k):map.set(k,v);fire();bc?.postMessage(1)};
+  const sub=g=>{L.add(g);queueMicrotask(()=>L.has(g)&&g());return()=>L.delete(g)};
+  const doc=k=>({id:k.split('/').pop(),set:v=>put([[k,v]]),delete:()=>put([[k,null]]),onSnapshot:f=>sub(()=>f(snap(k)))});
+  if(bc)bc.onmessage=()=>load().then(fire);
+  await load();
+  return{put,all:()=>map,doc,collection:c=>({doc:i=>doc(c+'/'+(i||Date.now().toString(36)+Math.random().toString(36).slice(2,10))),where:(f,_,v)=>{const q=()=>({docs:[...map.keys()].filter(k=>k.startsWith(c+'/')&&map.get(k)[f]===v).map(snap),metadata:{fromCache:false}});return{get:async()=>q(),onSnapshot:g=>sub(()=>g(q()))}}})};
+}
+async function start(){
+  form();draw();bak();
+  try{db=await openDb()}catch(e){console.error(e);return note('Yaddaş açılmadı. Gizli (private) rejimdə app işləmir.')}
+  navigator.storage?.persist?.().catch(()=>{});
+  form();db.doc('settings').onSnapshot(s=>{limit=s.data()?.limit||0;limKnown=true;draw()});watch();
+  const app=matchMedia('(display-mode:standalone)').matches||navigator.standalone;
+  // Safari ilə ikonun yaddaşı ayrıdır, ona görə əvvəl ikon qoyulmalıdır
+  if(!app&&/iPhone|iPad|Android/.test(navigator.userAgent))$('hint').hidden=false;
+  if(!('serviceWorker'in navigator))return $('ready').textContent='Bu brauzerdə internetsiz rejim yoxdur.';
+  navigator.serviceWorker.register('sw.js').catch(e=>{console.error(e);$('ready').textContent='İnternetsiz rejim hazırlanmadı. İnternetlə yenidən aç.'});
+  navigator.serviceWorker.ready.then(()=>$('ready').textContent='İnternetsiz işləməyə hazırdır.');
+}
+start();
+}</script>
+</body></html>
